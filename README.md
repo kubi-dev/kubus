@@ -73,6 +73,14 @@ strona lekcji pokazuje znaczek „✦ ze scenki”), więc trafiają do kart, po
 user gra swoją rolę (słyszy kwestie drugiej osoby, po polskiej podpowiedzi mówi swoją, słyszy odpowiedź). Strona `scenki/` grupuje
 scenki lekcjami, z dialogiem (znaki, pinyin, polski). Strona lekcji linkuje do swojego odcinka podcastu i scenek.
 
+## Wyspy
+Strona `wyspy/` (szablon `wyspy.html`, dane `wyspy.json`): „wyspy językowe” Borisa Szechtmana. Wyspa to krótki monolog o sobie
+na temat, który padnie w każdej rozmowie (kim jestem, Chiang Mai, praca, co lubię, nauka chińskiego), z pytaniami, które go
+wywołują. Do tego mosty (jak przerzucić rozmowę na swoją wyspę) i koła ratunkowe. Zdanie podane w `wyspy.json` samymi znakami
+bierze pinyin, zapis i znaczenie z talii (znaczek L1/L3); nowe zdania mają te pola w `wyspy.json` (zapis z `zapis.py zapisz`)
+i nie trafiają do talii. Ćwiczenie: „ze znaczeniem”, potem „z pamięci”; wyspa przejdzie z pamięci bez podpowiedzi =
+opanowana (`localStorage kubus.wyspy`, tylko ta przeglądarka).
+
 ## Tony i dźwięki
 Dwie osobne strony z jednego szablonu `wymowa.html`: `tony/` (tylko melodia słowa; WSZYSTKIE słowa mają dźwięki, które Polak ma
 z polskiego: m n l f s sz dz dź ś ł j oraz b d g = polskie p t k, bez wydechu/ü/e/-ng/twardego y/er, żeby uczyć jednej rzeczy naraz)

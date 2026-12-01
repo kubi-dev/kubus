@@ -1,0 +1,112 @@
+{
+ "wyspy": [
+  {
+   "id": "ja",
+   "nazwa": "Kim jestem",
+   "ikona": "👋",
+   "kiedy": "Na start każdej rozmowy, gdy pyta, jak masz na imię, skąd jesteś albo ile masz lat.",
+   "pytania": [
+    {"znaki": "你叫什么名字？"},
+    {"znaki": "你是哪里人？"},
+    {"znaki": "你多大了？"}
+   ],
+   "zdania": [
+    {"znaki": "你好！我叫Kubi。", "pinyin": "Nǐ hǎo! Wǒ jiào Kubi.", "polski": "ni chał, ło dział Kubi", "znaczenie": "Cześć! Jestem Kubi."},
+    {"znaki": "我来自波兰。"},
+    {"znaki": "我今年四十岁。", "pinyin": "Wǒ jīnnián sìshí suì.", "polski": "ło dzin-nien sy-szy słej", "znaczenie": "Mam czterdzieści lat."},
+    {"znaki": "我住在清迈。"},
+    {"znaki": "我做金融的。", "pinyin": "Wǒ zuò jīnróng de.", "polski": "ło dzło dzin-rong da", "znaczenie": "Pracuję w finansach."},
+    {"znaki": "我刚学中文。"},
+    {"znaki": "你呢？"}
+   ]
+  },
+  {
+   "id": "chiangmai",
+   "nazwa": "Chiang Mai to mój dom",
+   "ikona": "🏡",
+   "kiedy": "Gdy pyta, czy jesteś turystą, jak długo zostajesz albo czy podoba ci się Chiang Mai.",
+   "pytania": [
+    {"znaki": "来旅游的吗？"},
+    {"znaki": "你待多久？"},
+    {"znaki": "你喜欢清迈吗？"}
+   ],
+   "zdania": [
+    {"znaki": "我不是来旅游的。", "pinyin": "Wǒ bú shì lái lǚyóu de.", "polski": "ło pu szy laj lü-joł da", "znaczenie": "Nie jestem tu jako turysta."},
+    {"znaki": "我在清迈住了一年多了。", "pinyin": "Wǒ zài Qīngmài zhù le yì nián duō le.", "polski": "ło dzaj ćhing-maj czu la i nien tło la", "znaczenie": "Mieszkam w Chiang Mai już ponad rok."},
+    {"znaki": "我很喜欢清迈。", "pinyin": "Wǒ hěn xǐhuan Qīngmài.", "polski": "ło chen si-chłan ćhing-maj", "znaczenie": "Bardzo lubię Chiang Mai."},
+    {"znaki": "这里的人很友善。", "pinyin": "Zhèlǐ de rén hěn yǒushàn.", "polski": "czy-li da żen chen joł-szan", "znaczenie": "Ludzie są tu mili."},
+    {"znaki": "吃的也很好吃。", "pinyin": "Chī de yě hěn hǎochī.", "polski": "czhy da je chen chał-czhy", "znaczenie": "Jedzenie też jest pyszne."},
+    {"znaki": "现在清迈是我的家。", "pinyin": "Xiànzài Qīngmài shì wǒ de jiā.", "polski": "sien-dzaj ćhing-maj szy ło da dzia", "znaczenie": "Teraz Chiang Mai to mój dom."},
+    {"znaki": "你来清迈多久了？", "pinyin": "Nǐ lái Qīngmài duōjiǔ le?", "polski": "ni laj ćhing-maj tło-dzioł la", "znaczenie": "A ty od kiedy jesteś w Chiang Mai?"}
+   ]
+  },
+  {
+   "id": "praca",
+   "nazwa": "Praca",
+   "ikona": "💼",
+   "kiedy": "Gdy pyta, czym się zajmujesz. Krótko i od razu przerzucasz rozmowę na nią.",
+   "pytania": [
+    {"znaki": "你做什么的？"},
+    {"znaki": "你是做什么的？"}
+   ],
+   "zdania": [
+    {"znaki": "我做金融的。", "pinyin": "Wǒ zuò jīnróng de.", "polski": "ło dzło dzin-rong da", "znaczenie": "Pracuję w finansach."},
+    {"znaki": "工作很忙。", "pinyin": "Gōngzuò hěn máng.", "polski": "kong-dzło chen mang", "znaczenie": "Mam dużo pracy."},
+    {"znaki": "但是我很喜欢我的工作。", "pinyin": "Dànshì wǒ hěn xǐhuan wǒ de gōngzuò.", "polski": "tan-szy ło chen si-chłan ło da kong-dzło", "znaczenie": "Ale bardzo lubię swoją pracę."},
+    {"znaki": "下班以后我去健身。", "pinyin": "Xiàbān yǐhòu wǒ qù jiànshēn.", "polski": "sia-pan i-choł ło ćhü dzien-szen", "znaczenie": "Po pracy idę na siłownię."},
+    {"znaki": "金融很无聊，我们说说你吧！", "pinyin": "Jīnróng hěn wúliáo, wǒmen shuōshuo nǐ ba!", "polski": "dzin-rong chen łu-liał, ło-men szło-szło ni pa", "znaczenie": "Finanse są nudne, pogadajmy o tobie!"}
+   ]
+  },
+  {
+   "id": "lubie",
+   "nazwa": "Co lubię",
+   "ikona": "🏃",
+   "kiedy": "Gdy pyta, co lubisz, co robisz w weekend albo co dziś robiłeś.",
+   "pytania": [
+    {"znaki": "你喜欢什么？"},
+    {"znaki": "你周末有什么计划？"},
+    {"znaki": "你今天做了什么？"}
+   ],
+   "zdania": [
+    {"znaki": "我喜欢健身和跑步。", "pinyin": "Wǒ xǐhuan jiànshēn hé pǎobù.", "polski": "ło si-chłan dzien-szen chy phał-pu", "znaczenie": "Lubię siłownię i bieganie."},
+    {"znaki": "我也喜欢看书和旅游。", "pinyin": "Wǒ yě xǐhuan kànshū hé lǚyóu.", "polski": "ło je si-chłan khan-szu chy lü-joł", "znaczenie": "Lubię też czytać i podróżować."},
+    {"znaki": "我还喜欢中国女孩。", "pinyin": "Wǒ hái xǐhuan Zhōngguó nǚhái.", "polski": "ło chaj si-chłan czong-kło nü-chaj", "znaczenie": "I jeszcze lubię chińskie dziewczyny."},
+    {"znaki": "所以我在学中文！", "pinyin": "Suǒyǐ wǒ zài xué Zhōngwén!", "polski": "sło-i ło dzaj süe czong-łen", "znaczenie": "Dlatego uczę się chińskiego!"},
+    {"znaki": "你喜欢什么？"}
+   ]
+  },
+  {
+   "id": "chinski",
+   "nazwa": "Uczę się chińskiego",
+   "ikona": "📚",
+   "kiedy": "Gdy pyta, czy mówisz po chińsku, chwali twój chiński albo pyta, czemu się uczysz.",
+   "pytania": [
+    {"znaki": "你会说中文吗？", "pinyin": "Nǐ huì shuō Zhōngwén ma?", "polski": "ni chłej szło czong-łen ma", "znaczenie": "Mówisz po chińsku?"},
+    {"znaki": "你中文说得很好！", "pinyin": "Nǐ Zhōngwén shuō de hěn hǎo!", "polski": "ni czong-łen szło da chen chał", "znaczenie": "Dobrze mówisz po chińsku!"},
+    {"znaki": "你为什么学中文？", "pinyin": "Nǐ wèishénme xué Zhōngwén?", "polski": "ni łej-szen-ma süe czong-łen", "znaczenie": "Czemu uczysz się chińskiego?"}
+   ],
+   "zdania": [
+    {"znaki": "我刚学中文。"},
+    {"znaki": "我每天都练习。", "pinyin": "Wǒ měitiān dōu liànxí.", "polski": "ło mej-thien toł lien-si", "znaczenie": "Ćwiczę codziennie."},
+    {"znaki": "中文很难，但是很有趣。", "pinyin": "Zhōngwén hěn nán, dànshì hěn yǒuqù.", "polski": "czong-łen chen nan, tan-szy chen joł-ćhü", "znaczenie": "Chiński jest trudny, ale ciekawy."},
+    {"znaki": "声调最难。", "pinyin": "Shēngdiào zuì nán.", "polski": "szang-tiał dzłej nan", "znaczenie": "Tony są najtrudniejsze."},
+    {"znaki": "教我中文吧！"},
+    {"znaki": "一起练习吗？"}
+   ]
+  }
+ ],
+ "mosty": [
+  {"znaki": "对了，你喜欢清迈吗？", "pinyin": "Duì le, nǐ xǐhuan Qīngmài ma?", "polski": "tłej la, ni si-chłan ćhing-maj ma", "znaczenie": "A właśnie, podoba ci się Chiang Mai?", "opis": "„A właśnie…” (tłej la) zmienia temat na dowolny. Po pytaniu jesteś na wyspie „Chiang Mai”."},
+  {"znaki": "说到工作，我做金融的。", "pinyin": "Shuō dào gōngzuò, wǒ zuò jīnróng de.", "polski": "szło tał kong-dzło, ło dzło dzin-rong da", "znaczenie": "Skoro mowa o pracy: ja pracuję w finansach.", "opis": "„Skoro mowa o…” (szło tał) i wchodzisz na swoją wyspę."},
+  {"znaki": "我也是！我也喜欢旅游。", "pinyin": "Wǒ yě shì! Wǒ yě xǐhuan lǚyóu.", "polski": "ło je szy, ło je si-chłan lü-joł", "znaczenie": "Ja też! Też lubię podróżować.", "opis": "„Ja też!” (ło je szy) łapie to, co ona powiedziała, i prowadzi na „Co lubię”."},
+  {"znaki": "你呢？", "opis": "Kończ każdą wyspę piłką do niej. Ona mówi, ty słuchasz i szukasz kolejnego mostu."}
+ ],
+ "ratunek": [
+  {"znaki": "嗯，怎么说呢……", "pinyin": "Ńg, zěnme shuō ne…", "polski": "yhm, dzen-ma szło na", "znaczenie": "Hmm, jak by to powiedzieć…", "opis": "Kupujesz czas, zamiast milknąć albo przechodzić na angielski."},
+  {"znaki": "等一下。"},
+  {"znaki": "说慢一点。"},
+  {"znaki": "请再说一遍。"},
+  {"znaki": "中文怎么说？"},
+  {"znaki": "我不明白。"}
+ ]
+}

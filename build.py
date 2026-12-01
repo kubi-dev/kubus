@@ -18,6 +18,7 @@ SCENKI = (ROOT / "scenki.html").read_text(encoding="utf-8")
 WYMOWA = (ROOT / "wymowa.html").read_text(encoding="utf-8")
 GLOWNA = (ROOT / "glowna.html").read_text(encoding="utf-8")
 LICZBY = (ROOT / "liczby.html").read_text(encoding="utf-8")
+WYSPY = (ROOT / "wyspy.html").read_text(encoding="utf-8")
 # Wersja do cache-bustingu wspólnych plików (hash wymowa.js + lista.js + lista.css)
 WERSJA = hashlib.md5(b"".join((ROOT / f).read_bytes() for f in ("wymowa.js", "lista.js", "lista.css"))).hexdigest()[:8]
 # Adres workera synchronizacji (plik sync.url, jedna linia); pusty = tylko localStorage
@@ -264,6 +265,34 @@ def build_liczby():
     (out / "index.html").write_text(html, encoding="utf-8")
     print(f"liczby: {len(audio)} nagrań")
 
+def build_wyspy(karty):
+    """Strona wyspy/ (szablon wyspy.html, dane wyspy.json): wyspy językowe Szechtmana, czyli krótkie monologi o sobie na tematy,
+    które padają w każdej rozmowie, plus mosty (jak wrócić na swoją wyspę) i koła ratunkowe. Zdanie podane samymi znakami
+    bierze pinyin, zapis polski i znaczenie z talii (karta wygrywa, pole "lekcja" daje znaczek). Nagrania do wyspy/audio/."""
+    f = ROOT / "wyspy.json"
+    if not f.exists(): return
+    data = json.loads(f.read_text(encoding="utf-8"))
+    norm = lambda z: re.sub(r"[。？！，、…?!,. ]", "", z)
+    talia = {norm(k["id"]): k for k in karty}
+    out = ROOT / "wyspy"; out.mkdir(exist_ok=True)
+    audio = {}
+    zdania = [z for w in data["wyspy"] for z in w["pytania"] + w["zdania"]] + data["mosty"] + data["ratunek"]
+    for z in zdania:
+        k = talia.get(norm(z["znaki"]))
+        if k:
+            for pole in ("pinyin", "polski"): z[pole] = k[pole]
+            z["znaczenie"] = k["znaczenie"].split(" · ")[-1]  # karta: "angielski · polski"
+            z["lekcja"] = k.get("lekcja")
+        elif not all(z.get(p) for p in ("pinyin", "polski", "znaczenie")):
+            print(f"  ! wyspy: {z['znaki']} nie ma w talii i brak pinyin/polski/znaczenie", file=sys.stderr)
+        if z["znaki"] in audio: continue
+        try: audio[z["znaki"]] = ensure_audio(out, z["znaki"])
+        except Exception as e: print(f"  ! {e}", file=sys.stderr)
+    data["audio"] = audio
+    html = WYSPY.replace("{{DATA_JSON}}", json.dumps(data, ensure_ascii=False)).replace("{{WERSJA}}", WERSJA).replace("{{SYNC_URL}}", SYNC_URL)
+    (out / "index.html").write_text(html, encoding="utf-8")
+    print(f"wyspy: {len(data['wyspy'])} wysp, {len(audio)} nagrań")
+
 def build_index(lessons, materialy, karty):
     """Strona główna (glowna.html): linki + wyszukiwarka po polsku we wszystkich zwrotach (ta sama talia i karta co ulubione/)."""
     items = "\n".join(
@@ -285,4 +314,5 @@ if __name__ == "__main__":
     build_podcast(lessons)
     build_wymowa(lessons)
     build_liczby()
+    build_wyspy(karty)
     print("index.html OK")

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wyspy · Notatki z chińskiego</title>
+<style>
+  :root {
+    --bg: #f6f1e8; --card: #fffdf8; --ink: #1f1a14; --muted: #7a6f62;
+    --accent: #b8362d; --accent-soft: #f3d9d5; --line: #e6dccd;
+    --ok-bg: #dff3e3; --ok-ink: #14532d; --mid-bg: #fdf0d5; --mid-ink: #7c4a03;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #171412; --card: #221e1a; --ink: #f1e9dd; --muted: #a2968a;
+            --accent: #e0574c; --accent-soft: #3a2320; --line: #332c26;
+            --ok-bg: #14351f; --ok-ink: #9be2b0; --mid-bg: #3a2c10; --mid-ink: #f0c674; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  header { padding: 14px 18px 8px; max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+  header a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  header label { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); }
+  .ttl { flex: 1; text-align: center; font-size: 16px; font-weight: 600; }
+  main { max-width: 760px; margin: 0 auto; padding: 8px 16px 80px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 28px 0 8px; }
+  .intro { color: var(--muted); font-size: 14px; margin: 0 0 8px; line-height: 1.5; }
+  .intro b { color: var(--ink); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+  .wyspa-h { display: flex; align-items: center; gap: 8px; }
+  .wyspa-h .n { flex: 1; font-size: 18px; font-weight: 700; }
+  .znaczek { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); white-space: nowrap; }
+  .znaczek.ok { background: var(--ok-bg); color: var(--ok-ink); }
+  .kiedy { font-size: 13px; color: var(--muted); margin: 6px 0 10px; line-height: 1.4; }
+  .pod-h { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 12px 0 4px; }
+  .guziki { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 2px; }
+  .btn { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .btn.main { border-color: var(--accent); background: var(--accent-soft); }
+  /* lista zdań */
+  .slowa { display: flex; flex-direction: column; gap: 6px; }
+  .w { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "play info mic" "res res res"; align-items: center; gap: 4px 10px; padding: 6px 8px; border-radius: 10px; background: var(--bg); }
+  .w.playing { outline: 2px solid var(--accent); }
+  .w .play { grid-area: play; font: inherit; font-size: 16px; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .w .info { grid-area: info; min-width: 0; cursor: pointer; }
+  .w .ppl { font-size: 16px; font-weight: 600; }
+  .w .mn { font-size: 13px; color: var(--muted); }
+  .w .zn { font-size: 12px; color: var(--muted); margin-left: 6px; }
+  .w .lk { font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 4px; margin-left: 4px; vertical-align: 2px; }
+  .w .op { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+  .w .mic { grid-area: mic; }
+  .w .result { grid-area: res; }
+  .mic { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 12px; padding: 6px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer;
+         touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; white-space: nowrap; }
+  .mic.rec { background: var(--accent); color: #fff; border-color: var(--accent); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .6; } }
+  .result { font-size: 13px; padding: 8px 10px; border-radius: 8px; background: var(--card); line-height: 1.4; }
+  .result.ok { background: var(--ok-bg); color: var(--ok-ink); }
+  .result.mid { background: var(--mid-bg); color: var(--mid-ink); }
+  .result.bad { background: var(--accent-soft); color: var(--accent); }
+  /* ćwiczenie z pamięci */
+  .cw { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--bg); text-align: center; }
+  .cw .tryby { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .cw .tryby button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .cw .tryby button.on { border-color: var(--accent); background: var(--accent-soft); }
+  .cw .nr { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .cw .co { font-size: 20px; font-weight: 600; min-height: 28px; margin: 8px 0 2px; }
+  .cw .podp { font-size: 17px; min-height: 24px; color: var(--muted); }
+  .cw .podp b { color: var(--ink); }
+  .cw .g { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+  .cw .mic { font-size: 16px; padding: 12px 22px; }
+  .cw .result { text-align: left; margin-top: 8px; }
+  .cw .stan { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .diag { font-size: 12px; color: var(--muted); margin: 24px 0 0; }
+  .diag pre { max-height: 200px; overflow: auto; font-size: 11px; white-space: pre-wrap; word-break: break-all; background: var(--card); padding: 8px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="../">← lekcje</a>
+  <span class="ttl">🏝 Wyspy</span>
+  <label><input type="checkbox" id="slow"> wolno</label>
+</header>
+<main>
+  <p class="intro">Metoda Borisa Szechtmana, który uczył języków amerykańskich dyplomatów. W rozmowie i tak padają ciągle te same tematy: kim jesteś, skąd, co robisz, co lubisz. Na każdy masz gotowy krótki monolog, czyli <b>wyspę</b>, wykuty na pamięć tak, że mówisz go płynnie bez myślenia.</p>
+  <p class="intro">W rozmowie trzymasz się wysp. <b>Mostami</b> przerzucasz rozmowę z jej tematu na swoją wyspę. Gdy brakuje słów, nie milkniesz: bierzesz <b>koło ratunkowe</b> albo mówisz prościej, słowami, które znasz.</p>
+  <p class="intro">Jak ćwiczyć: najpierw posłuchaj całej wyspy kilka razy. Potem „ćwicz”: widzisz znaczenie, mówisz po chińsku. Na koniec „z pamięci”: tylko numer zdania. Wyspa jest opanowana, gdy przejdziesz ją z pamięci bez podpowiedzi.</p>
+
+  <div id="wyspy"></div>
+
+  <h2>🌉 Mosty</h2>
+  <p class="intro">Jak przejść z dowolnego tematu na swoją wyspę.</p>
+  <div class="card"><div class="slowa" id="mosty"></div></div>
+
+  <h2>🛟 Koła ratunkowe</h2>
+  <p class="intro">Kupujesz czas albo prosisz o pomoc, ale dalej po chińsku. Gdy nie znasz słowa: powiedz to prościej, np. zamiast „pracuję w banku inwestycyjnym” wystarczy „pracuję w finansach”.</p>
+  <div class="card"><div class="slowa" id="ratunek"></div></div>
+
+  <details class="diag"><summary>diagnostyka mikrofonu</summary><pre id="diag-log"></pre></details>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
+<script>window.SYNC_URL = "{{SYNC_URL}}";</script>
+<script src="../wymowa.js?v={{WERSJA}}"></script>
+<script>
+const DATA = {{DATA_JSON}};
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const AUDIO = DATA.audio || {};
+const slowCb = $("slow");
+try { slowCb.checked = localStorage.getItem("kubus.wymowa.wolno") === "1"; } catch (e) {}
+slowCb.addEventListener("change", () => { try { localStorage.setItem("kubus.wymowa.wolno", slowCb.checked ? "1" : "0"); } catch (e) {} });
+
+// postęp: { idWyspy: { opanowana: "2026-12-01", najlepszy: 5 } } tylko w tej przeglądarce
+const KLUCZ = "kubus.wyspy";
+let POSTEP = {};
+try { POSTEP = JSON.parse(localStorage.getItem(KLUCZ) || "{}") || {}; } catch (e) {}
+const zapiszPostep = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(POSTEP)); } catch (e) {} };
+
+// ---- audio: mp3 z wyspy/audio/ przez Wymowa.graj (Web Audio, bez <audio>) ----
+let grajacy = null, nrOdtworzenia = 0;
+function odznacz() { if (grajacy) { grajacy.classList.remove("playing"); grajacy = null; } }
+// Promise<bool>: true = nagranie doszło do końca, false = przerwane albo nie zagrało
+function graj(znaki, el) {
+  const f = AUDIO[znaki];
+  odznacz();
+  grajacy = el || null; if (el) el.classList.add("playing");
+  if (!f) { Wymowa.diag("brak mp3 dla " + znaki); return Promise.resolve(false); }
+  const moje = ++nrOdtworzenia;
+  return new Promise(res => {
+    Wymowa.graj("audio/" + f + (slowCb.checked ? "-slow" : "") + ".mp3", {
+      onEnd: (przerwane) => { if (moje === nrOdtworzenia) odznacz(); res(!przerwane && moje === nrOdtworzenia); }
+    }).then(ok => { if (!ok) res(false); }).catch(e => { Wymowa.diag("mp3 błąd: " + e.message); res(false); });
+  });
+}
+Wymowa.beforeStart = () => { nrOdtworzenia++; odznacz(); };
+
+const pauza = ms => new Promise(r => setTimeout(r, ms));
+// cała wyspa ciurkiem; każde inne dotknięcie (graj/mikrofon) podbija nrOdtworzenia i przerywa
+async function grajCalosc(zdania, wiersze) {
+  for (let i = 0; i < zdania.length; i++) {
+    if (!(await graj(zdania[i].znaki, wiersze[i]))) return;
+    const nr = nrOdtworzenia;
+    await pauza(slowCb.checked ? 900 : 600);
+    if (nr !== nrOdtworzenia) return;
+  }
+}
+
+function etykieta(btn, tekst) {
+  btn.textContent = tekst;
+  const obs = new MutationObserver(() => { if (btn.textContent === Wymowa.LABEL_IDLE) btn.textContent = tekst; });
+  obs.observe(btn, { childList: true, characterData: true, subtree: true });
+}
+// mikrofon: ten sam co na innych stronach (Whisper z celem), ekran mówienia z polską wymową
+function bindMic(btn, out, s, opcje) {
+  opcje = opcje || {};
+  Wymowa.bind(btn, {
+    target: () => s().znaki,
+    audio: () => AUDIO[s().znaki] ? "audio/" + AUDIO[s().znaki] + ".mp3" : "",
+    ekran: () => ({ polski: s().polski, pinyin: s().pinyin, znaczenie: s().znaczenie, bezWymowy: opcje.bezWymowy ? opcje.bezWymowy() : false }),
+    onStart: () => {},
+    onDone: (res) => {
+      const r = Wymowa.render(res, s().znaki);
+      out.hidden = false; out.className = "result " + r.cls; out.innerHTML = r.html;
+      if (opcje.onWynik) opcje.onWynik(r);
+    }
+  });
+  etykieta(btn, opcje.etykieta || "🎤 mów");
+}
+
+function wiersz(s, box) {
+  const d = document.createElement("div"); d.className = "w";
+  d.innerHTML = `<button class="play" type="button" aria-label="posłuchaj">▶</button>
+    <span class="info"><span class="ppl">${esc(s.polski)}</span><span class="zn">${esc(s.znaki)}</span>${s.lekcja ? `<span class="lk">${s.lekcja > 100 ? "HSK" : "L" + s.lekcja}</span>` : ""}<br>
+    <span class="mn">${esc(s.znaczenie)}</span>${s.opis ? `<div class="op">${esc(s.opis)}</div>` : ""}</span>
+    <button class="mic" type="button"></button><div class="result" hidden></div>`;
+  d.addEventListener("click", (e) => { if (e.target.closest(".mic, .result")) return; graj(s.znaki, d); });
+  bindMic(d.querySelector(".mic"), d.querySelector(".result"), () => s);
+  box.appendChild(d);
+  return d;
+}
+
+// ---- ćwiczenie jednej wyspy: zdanie po zdaniu, dobrze = następne, źle = podpowiedź i jeszcze raz ----
+function cwiczenie(w, panel, znaczek) {
+  const zd = w.zdania;
+  let tryb = "znaczenie", i = 0, pokazana = false, pierwsza = true, bezPodp = 0, timer = null;
+  panel.innerHTML = `<div class="tryby"><button type="button" data-t="znaczenie">ze znaczeniem</button><button type="button" data-t="pamiec">z pamięci</button></div>
+    <div class="nr"></div><div class="co"></div><div class="podp"></div>
+    <div class="g"><button class="btn" type="button" data-a="podp">podpowiedź</button><button class="mic" type="button"></button><button class="btn" type="button" data-a="dalej">dalej ▶</button></div>
+    <div class="result" hidden></div><div class="stan"></div>`;
+  const q = sel => panel.querySelector(sel);
+  const res = q(".result");
+  function pokaz() {
+    clearTimeout(timer);
+    for (const b of q(".tryby").children) b.classList.toggle("on", b.dataset.t === tryb);
+    if (i >= zd.length) {
+      const wszystko = bezPodp === zd.length;
+      q(".nr").textContent = "koniec wyspy";
+      q(".co").textContent = wszystko ? "✓ cała wyspa bez podpowiedzi" : `bez podpowiedzi: ${bezPodp} z ${zd.length}`;
+      q(".podp").textContent = wszystko && tryb === "pamiec" ? "Opanowana. Powtarzaj czasem, żeby nie uciekła." : (wszystko ? "Teraz spróbuj „z pamięci”." : "Jeszcze raz od początku.");
+      q(".g").hidden = true; res.hidden = true; q(".stan").innerHTML = `<button class="btn main" type="button" data-a="znowu">od początku</button>`;
+      if (wszystko && tryb === "pamiec") { POSTEP[w.id] = { opanowana: new Date().toISOString().slice(0, 10) }; zapiszPostep(); odswiezZnaczek(w, znaczek); }
+      return;
+    }
+    const s = zd[i];
+    q(".g").hidden = false;
+    q(".nr").textContent = `zdanie ${i + 1} z ${zd.length}`;
+    q(".co").textContent = tryb === "znaczenie" || pokazana ? s.znaczenie : "…";
+    q(".podp").innerHTML = pokazana ? `<b>${esc(s.polski)}</b>` : "";
+    res.hidden = true;
+    q(".stan").textContent = bezPodp ? `bez podpowiedzi: ${bezPodp}` : "";
+  }
+  function nastepne() { i++; pokazana = false; pierwsza = true; pokaz(); }
+  function odNowa() { i = 0; bezPodp = 0; pokazana = false; pierwsza = true; pokaz(); }
+  panel.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.t) { tryb = b.dataset.t; odNowa(); }
+    else if (b.dataset.a === "podp") { pokazana = true; pierwsza = false; pokaz(); graj(zd[i].znaki); }
+    else if (b.dataset.a === "dalej") { pierwsza = false; nastepne(); }
+    else if (b.dataset.a === "znowu") odNowa();
+  });
+  bindMic(q(".mic"), res, () => zd[Math.min(i, zd.length - 1)], {
+    etykieta: "🎤 przytrzymaj i powiedz",
+    bezWymowy: () => !pokazana,
+    onWynik: (r) => {
+      if (r.cls === "ok") {
+        if (pierwsza) bezPodp++;
+        q(".stan").textContent = "✓ następne za chwilę…";
+        timer = setTimeout(nastepne, 1300);
+      } else {
+        pierwsza = false; pokazana = true;
+        q(".co").textContent = zd[i].znaczenie; q(".podp").innerHTML = `<b>${esc(zd[i].polski)}</b>`;
+      }
+    }
+  });
+  pokaz();
+}
+
+function odswiezZnaczek(w, el) {
+  const p = POSTEP[w.id];
+  el.className = "znaczek" + (p && p.opanowana ? " ok" : "");
+  el.textContent = p && p.opanowana ? "✓ opanowana " + p.opanowana.slice(8, 10) + "." + p.opanowana.slice(5, 7) : w.zdania.length + " zdań";
+}
+
+for (const w of DATA.wyspy) {
+  const c = document.createElement("div"); c.className = "card"; c.id = "w-" + w.id;
+  c.innerHTML = `<div class="wyspa-h"><span style="font-size:22px">${esc(w.ikona)}</span><span class="n">${esc(w.nazwa)}</span><span class="znaczek"></span></div>
+    <div class="kiedy">${esc(w.kiedy)}</div>
+    <div class="pod-h">Kiedy usłyszysz</div><div class="slowa py"></div>
+    <div class="pod-h">Twoja wyspa</div><div class="slowa zd"></div>
+    <div class="guziki"><button class="btn" type="button" data-a="calosc">▶ posłuchaj całej</button><button class="btn main" type="button" data-a="cw">🎯 ćwicz</button></div>
+    <div class="cw" hidden></div>`;
+  $("wyspy").appendChild(c);
+  odswiezZnaczek(w, c.querySelector(".znaczek"));
+  for (const s of w.pytania) wiersz(s, c.querySelector(".py"));
+  const wiersze = w.zdania.map(s => wiersz(s, c.querySelector(".zd")));
+  const panel = c.querySelector(".cw");
+  c.querySelector("[data-a=calosc]").addEventListener("click", () => grajCalosc(w.zdania, wiersze));
+  c.querySelector("[data-a=cw]").addEventListener("click", () => {
+    if (!panel.hidden) { panel.hidden = true; return; }
+    if (!panel.dataset.gotowe) { cwiczenie(w, panel, c.querySelector(".znaczek")); panel.dataset.gotowe = "1"; }
+    panel.hidden = false;
+    panel.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+for (const s of DATA.mosty) wiersz(s, $("mosty"));
+for (const s of DATA.ratunek) wiersz(s, $("ratunek"));
+</script>
+</body>
+</html>
