@@ -79,7 +79,8 @@ na temat, który padnie w każdej rozmowie (kim jestem, Chiang Mai, praca, co lu
 wywołują. Do tego mosty (jak przerzucić rozmowę na swoją wyspę) i koła ratunkowe. Zdanie podane w `wyspy.json` samymi znakami
 bierze pinyin, zapis i znaczenie z talii (znaczek L1/L3); nowe zdania mają te pola w `wyspy.json` (zapis z `zapis.py zapisz`)
 i nie trafiają do talii. Ćwiczenie: „ze znaczeniem”, potem „z pamięci”; wyspa przejdzie z pamięci bez podpowiedzi =
-opanowana (`localStorage kubus.wyspy`, tylko ta przeglądarka).
+opanowana (`localStorage kubus.wyspy` i worker `GET/PUT /wyspy`, osobny klucz KV `wyspy`, ten sam adres i klucz co powtórka;
+nowsza zmiana wyspy wygrywa).
 
 ## Tony i dźwięki
 Dwie osobne strony z jednego szablonu `wymowa.html`: `tony/` (tylko melodia słowa; WSZYSTKIE słowa mają dźwięki, które Polak ma

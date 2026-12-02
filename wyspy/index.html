@@ -110,11 +110,31 @@ const slowCb = $("slow");
 try { slowCb.checked = localStorage.getItem("kubus.wymowa.wolno") === "1"; } catch (e) {}
 slowCb.addEventListener("change", () => { try { localStorage.setItem("kubus.wymowa.wolno", slowCb.checked ? "1" : "0"); } catch (e) {} });
 
-// postęp: { idWyspy: { opanowana: "2026-12-01", najlepszy: 5 } } tylko w tej przeglądarce
+// postęp: { idWyspy: { opanowana: "2026-12-01", z: czas zmiany } } w localStorage i w workerze (GET/PUT /wyspy,
+// adres i klucz te same co powtórka); przy scalaniu nowsze z wygrywa, więc telefon i komputer widzą to samo
 const KLUCZ = "kubus.wyspy";
 let POSTEP = {};
 try { POSTEP = JSON.parse(localStorage.getItem(KLUCZ) || "{}") || {}; } catch (e) {}
-const zapiszPostep = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(POSTEP)); } catch (e) {} };
+const zapiszLokalnie = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(POSTEP)); } catch (e) {} };
+function scalPostep(zdalny) {
+  for (const k in (zdalny || {})) { const x = POSTEP[k], y = zdalny[k]; if (y && (!x || (y.z || 0) > (x.z || 0))) POSTEP[k] = y; }
+}
+async function syncPostep(wyslij) {
+  const c = Wymowa.cfg();
+  if (!c.url || !c.klucz) return;
+  try {
+    const r = await fetch(c.url + "/wyspy", {
+      method: wyslij ? "PUT" : "GET",
+      headers: { "Authorization": "Bearer " + c.klucz, "Content-Type": "application/json" },
+      body: wyslij ? JSON.stringify(POSTEP) : undefined
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    scalPostep(await r.json()); zapiszLokalnie(); odswiezZnaczki();
+    // lokalny postęp sprzed synchronizacji (albo zrobiony bez internetu) też trafia do workera
+    if (!wyslij && Object.keys(POSTEP).length) syncPostep(true);
+  } catch (e) { Wymowa.diag("wyspy sync: " + e.message); }
+}
+const zapiszPostep = () => { zapiszLokalnie(); syncPostep(true); };
 
 // ---- audio: mp3 z wyspy/audio/ przez Wymowa.graj (Web Audio, bez <audio>) ----
 let grajacy = null, nrOdtworzenia = 0;
@@ -198,7 +218,7 @@ function cwiczenie(w, panel, znaczek) {
       q(".co").textContent = wszystko ? "✓ cała wyspa bez podpowiedzi" : `bez podpowiedzi: ${bezPodp} z ${zd.length}`;
       q(".podp").textContent = wszystko && tryb === "pamiec" ? "Opanowana. Powtarzaj czasem, żeby nie uciekła." : (wszystko ? "Teraz spróbuj „z pamięci”." : "Jeszcze raz od początku.");
       q(".g").hidden = true; res.hidden = true; q(".stan").innerHTML = `<button class="btn main" type="button" data-a="znowu">od początku</button>`;
-      if (wszystko && tryb === "pamiec") { POSTEP[w.id] = { opanowana: new Date().toISOString().slice(0, 10) }; zapiszPostep(); odswiezZnaczek(w, znaczek); }
+      if (wszystko && tryb === "pamiec") { POSTEP[w.id] = { opanowana: new Date().toISOString().slice(0, 10), z: Date.now() }; zapiszPostep(); odswiezZnaczek(w, znaczek); }
       return;
     }
     const s = zd[i];
@@ -262,6 +282,9 @@ for (const w of DATA.wyspy) {
     panel.scrollIntoView({ behavior: "smooth", block: "center" });
   });
 }
+function odswiezZnaczki() { for (const w of DATA.wyspy) { const el = document.querySelector("#w-" + w.id + " .znaczek"); if (el) odswiezZnaczek(w, el); } }
+syncPostep(false);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) syncPostep(false); });
 for (const s of DATA.mosty) wiersz(s, $("mosty"));
 for (const s of DATA.ratunek) wiersz(s, $("ratunek"));
 </script>

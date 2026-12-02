@@ -4,6 +4,7 @@
 // POST /wymowa?cel=&strona= -> rozpoznanie mowy (Whisper, Workers AI); body = plik audio (WAV), odpowiedź {text}; próba zostaje 7 dni w KV „nagranie:<czas>”
 //   &zapis=1&ocena= -> bez rozpoznawania, sam zapis próby z oceną tonów ze strony tonów
 // POST /dziennik?powod=&strona= -> dziennik mikrofonu z telefonu, gdy start się nie udał; zostaje 7 dni w KV „dziennik:<czas>”
+// GET /wyspy  -> postęp strony wysp {idWyspy: {opanowana, z}}; PUT /wyspy -> scalenie (nowsze z wygrywa), osobny klucz KV „wyspy”
 // POST /wynik (JSON) -> wynik jednej próby z mikrofonem (cel, co usłyszano, ocena; bez nagrania); KV „wynik:<czas>” na stałe, dane w metadanych
 // POST /trener -> trener wymowy (Claude): body = JSON z celem, tym co usłyszano i sylabami z tonami, odpowiedź JSON po polsku
 // Autoryzacja: nagłówek "Authorization: Bearer <TOKEN>" (sekret workera). Klucz Anthropic: sekret ANTHROPIC_API_KEY.
@@ -118,7 +119,7 @@ export default {
   async fetch(req, env, ctx) {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url);
-    if (!["/stan", "/wymowa", "/trener", "/tts", "/dziennik", "/wynik"].includes(url.pathname)) return json({ error: "not found" }, 404);
+    if (!["/stan", "/wyspy", "/wymowa", "/trener", "/tts", "/dziennik", "/wynik"].includes(url.pathname)) return json({ error: "not found" }, 404);
     const auth = req.headers.get("Authorization") || "";
     const token = auth.startsWith("Bearer ") ? auth.slice(7) : url.searchParams.get("k");
     if (!env.TOKEN || token !== env.TOKEN) return json({ error: "unauthorized" }, 401);
@@ -191,6 +192,20 @@ export default {
         ctx.waitUntil(env.STAN.put("nagranie:" + new Date().toISOString(), buf, { expirationTtl: 7 * 86400, metadata: { cel, text: text.slice(0, 100), strona, ms } }).catch(() => {}));
         return json({ text, ms });
       } catch (e) { return json({ error: "whisper: " + (e.message || e) }, 502); }
+    }
+
+    // Postęp wysp osobno od stanu powtórek (scal() powtórek wyrzuca nieznane pola): {idWyspy: {opanowana: "RRRR-MM-DD", z: czas zmiany}}
+    if (url.pathname === "/wyspy") {
+      const zap = JSON.parse((await env.STAN.get("wyspy")) || "null") || {};
+      if (req.method === "GET") return json(zap);
+      if (req.method !== "PUT") return json({ error: "method" }, 405);
+      let prz;
+      try { prz = await req.json(); } catch (e) { return json({ error: "bad json" }, 400); }
+      if (!prz || typeof prz !== "object" || Array.isArray(prz)) return json({ error: "bad body" }, 400);
+      const out = { ...zap };
+      for (const k in prz) { const y = prz[k]; if (y && typeof y === "object" && (!out[k] || (y.z || 0) > (out[k].z || 0))) out[k] = y; }
+      await env.STAN.put("wyspy", JSON.stringify(out));
+      return json(out);
     }
 
     const zapisany = JSON.parse((await env.STAN.get("stan")) || "null") || PUSTY;
