@@ -75,12 +75,21 @@ scenki lekcjami, z dialogiem (znaki, pinyin, polski). Strona lekcji linkuje do s
 
 ## Wyspy
 Strona `wyspy/` (szablon `wyspy.html`, dane `wyspy.json`): „wyspy językowe” Borisa Szechtmana. Wyspa to krótki monolog o sobie
-na temat, który padnie w każdej rozmowie (kim jestem, Chiang Mai, praca, co lubię, nauka chińskiego), z pytaniami, które go
+na temat, który padnie w każdej rozmowie (kim jestem, Chiang Mai, Nimman i kawiarnie, praca, co lubię, nauka chińskiego), z pytaniami, które go
 wywołują. Do tego mosty (jak przerzucić rozmowę na swoją wyspę) i koła ratunkowe. Zdanie podane w `wyspy.json` samymi znakami
 bierze pinyin, zapis i znaczenie z talii (znaczek L1/L3); nowe zdania mają te pola w `wyspy.json` (zapis z `zapis.py zapisz`)
 i nie trafiają do talii. Ćwiczenie: „ze znaczeniem”, potem „z pamięci”; wyspa przejdzie z pamięci bez podpowiedzi =
 opanowana (`localStorage kubus.wyspy` i worker `GET/PUT /wyspy`, osobny klucz KV `wyspy`, ten sam adres i klucz co powtórka;
 nowsza zmiana wyspy wygrywa).
+
+Na później (sugestie z filmu o wyspach, https://www.youtube.com/watch?v=iYh_9t8MEWg, przegląd wysp z userem 2026-12-03):
+- Historie: 2–3 zabawne albo ciekawe opowieści z Tajlandii lub podróży, po 4–6 krótkich zdań; według filmu dają najlepsze rozmowy.
+- Podróże: gdzie byłem i dokąd chcę pojechać (most: „Mogę podróżować” z wyspy Praca).
+- Polska: skąd dokładnie jestem i jak tam jest (teraz jedno zdanie „Jestem z Polski”).
+- Nauka chińskiego: czemu naprawdę się uczę i jak (od kiedy, z kim, ile dziennie); skromna odpowiedź na komplement.
+- Praca nad wyspą według filmu: mówić o temacie po polsku na głos, z tego tekst, tłumaczenie, nagranie; ćwiczyć: słuchać
+  z tłumaczeniem, bez tłumaczenia, w tle, powtarzać na głos rytm i akcent, mówić z pamięci z polskiego i wracać później.
+- Mosty i koła ratunkowe nie były przeglądane z userem.
 
 ## Tony i dźwięki
 Dwie osobne strony z jednego szablonu `wymowa.html`: `tony/` (tylko melodia słowa; WSZYSTKIE słowa mają dźwięki, które Polak ma
