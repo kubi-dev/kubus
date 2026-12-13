@@ -283,10 +283,9 @@ function odtwarzacz(box, w, n, cz) {
   let k = 0, od = 0, gra = false, t0 = 0, moje = 0, timer = 0;
   try { const z = JSON.parse(localStorage.getItem(KLUCZ_ODT) || "null"); if (z && z.k < K.length) { k = z.k; od = z.od || 0; } } catch (e) {}
   const d = document.createElement("div"); d.className = "odt";
-  d.innerHTML = `<div class="odt-t">🎧 Część ${n}: ${esc(cz.nazwa.toLowerCase())}, krok po kroku · ${fmt(razem)}</div>
+  d.innerHTML = `<div class="odt-t">🎧 ${n}. ${esc(cz.nazwa)}</div>
     <div class="odt-g"><button type="button" class="odt-b" data-a="wstecz" aria-label="poprzednie zdanie">⏮</button><button type="button" class="odt-b odt-play" data-a="gra" aria-label="graj">▶</button><button type="button" class="odt-b" data-a="dalej" aria-label="następne zdanie">⏭</button>
-    <div class="odt-i"><div class="odt-k"></div><div class="odt-p"><i></i></div><div class="odt-c"></div></div></div>
-    <a class="odt-l" href="../podcast/#wyspa-${esc(w.id)}-${n}">z zablokowanym ekranem: posłuchaj na stronie podcastu</a>`;
+    <div class="odt-i"><div class="odt-p"><i></i></div><div class="odt-c"></div></div></div>`;
   box.appendChild(d);
   const q = s => d.querySelector(s);
   const poz = () => gra && t0 ? od + (performance.now() - t0) / 1000 : od;
@@ -294,7 +293,6 @@ function odtwarzacz(box, w, n, cz) {
   function rysuj() {
     const p = Math.min(K[k] ? K[k].sekund : 0, poz()), teraz = przed(k) + p;
     q(".odt-play").textContent = gra ? "⏸" : "▶";
-    q(".odt-k").textContent = K[k] ? (k < K.length - 1 ? `zdanie ${k + 1} z ${K.length - 1}: ${K[k].tytul}` : "na koniec: " + K[k].tytul) : "";
     q(".odt-p i").style.width = (razem ? 100 * teraz / razem : 0) + "%";
     q(".odt-c").textContent = `${fmt(teraz)} / ${fmt(razem)}`;
   }
