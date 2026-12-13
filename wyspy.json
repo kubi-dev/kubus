@@ -134,6 +134,30 @@
     {"znaki": "教我中文吧！"},
     {"znaki": "加个微信吧！"}
    ]
+  },
+  {
+   "id": "weekend",
+   "nazwa": "Mój weekend",
+   "ikona": "❄️",
+   "kiedy": "Gdy pyta, jak ci mija weekend albo co ostatnio robisz.",
+   "pytania": [
+    {"znaki": "你周末过得怎么样？"},
+    {"znaki": "你周末有什么计划？"},
+    {"znaki": "你最近忙什么？", "pinyin": "Nǐ zuìjìn máng shénme?", "polski": "ni dzłej-dzin mang szen-ma", "znaczenie": "Czym się ostatnio zajmujesz?"}
+   ],
+   "zdania": [
+    {"znaki": "我这个周末过得很好。", "pinyin": "Wǒ zhège zhōumò guò de hěn hǎo.", "polski": "ło czy-ka czoł-mo kło da chen chał", "znaczenie": "Mam bardzo udany weekend."},
+    {"znaki": "终于下雪了！", "pinyin": "Zhōngyú xià xuě le!", "polski": "czong-ü sia süe la", "znaczenie": "W końcu spadł śnieg!"},
+    {"znaki": "外面很冷，但是很漂亮。", "pinyin": "Wàimiàn hěn lěng, dànshì hěn piàoliang.", "polski": "łaj-mien chen lang tan-szy chen phiał-liang", "znaczenie": "Na dworze zimno, ale pięknie."},
+    {"znaki": "我们开始准备圣诞节了。", "pinyin": "Wǒmen kāishǐ zhǔnbèi Shèngdànjié le.", "polski": "ło-men khaj-szy człen-pej szang-tan-dzie la", "znaczenie": "Zaczynamy przygotowania do świąt."},
+    {"znaki": "圣诞节在波兰很重要。", "pinyin": "Shèngdànjié zài Bōlán hěn zhòngyào.", "polski": "szang-tan-dzie dzaj po-lan chen czong-jał", "znaczenie": "W Polsce święta są bardzo ważne."},
+    {"znaki": "我和朋友见面，一起吃饭。", "pinyin": "Wǒ hé péngyou jiànmiàn, yìqǐ chīfàn.", "polski": "ło chy phang-joł dzien-mien i-ćhi czhy-fan", "znaczenie": "Spotykam się ze znajomymi, razem jemy."},
+    {"znaki": "我在看一本书。", "pinyin": "Wǒ zài kàn yì běn shū.", "polski": "ło dzaj khan i pen szu", "znaczenie": "Czytam książkę."},
+    {"znaki": "很有意思。", "pinyin": "Hěn yǒu yìsi.", "polski": "chen joł i-sy", "znaczenie": "Bardzo ciekawa."},
+    {"znaki": "我也做一点工作。", "pinyin": "Wǒ yě zuò yìdiǎn gōngzuò.", "polski": "ło je dzło i-tien kong-dzło", "znaczenie": "Trochę też pracuję."},
+    {"znaki": "还去健身房。", "pinyin": "Hái qù jiànshēnfáng.", "polski": "chaj ćhü dzien-szen-fang", "znaczenie": "I chodzę na siłownię."},
+    {"znaki": "你呢？周末过得怎么样？", "pinyin": "Nǐ ne? Zhōumò guò de zěnmeyàng?", "polski": "ni na, czoł-mo kło da dzen-ma-jang", "znaczenie": "A jak ci minął weekend?"}
+   ]
   }
  ],
  "mosty": [
