@@ -140,23 +140,84 @@
    "nazwa": "Mój weekend",
    "ikona": "❄️",
    "kiedy": "Gdy pyta, jak ci mija weekend albo co ostatnio robisz.",
+   "czesci": [
+    {"nazwa": "Do świąt", "ikona": "🎄", "zdan": 5},
+    {"nazwa": "Do książki", "ikona": "📖", "zdan": 3},
+    {"nazwa": "Reszta", "ikona": "💪", "zdan": 3}
+   ],
    "pytania": [
     {"znaki": "你周末过得怎么样？"},
     {"znaki": "你周末有什么计划？"},
     {"znaki": "你最近忙什么？", "pinyin": "Nǐ zuìjìn máng shénme?", "polski": "ni dzłej-dzin mang szen-ma", "znaczenie": "Czym się ostatnio zajmujesz?"}
    ],
    "zdania": [
-    {"znaki": "我这个周末过得很好。", "pinyin": "Wǒ zhège zhōumò guò de hěn hǎo.", "polski": "ło czy-ka czoł-mo kło da chen chał", "znaczenie": "Mam bardzo udany weekend."},
-    {"znaki": "终于下雪了！", "pinyin": "Zhōngyú xià xuě le!", "polski": "czong-ü sia süe la", "znaczenie": "W końcu spadł śnieg!"},
-    {"znaki": "外面很冷，但是很漂亮。", "pinyin": "Wàimiàn hěn lěng, dànshì hěn piàoliang.", "polski": "łaj-mien chen lang tan-szy chen phiał-liang", "znaczenie": "Na dworze zimno, ale pięknie."},
-    {"znaki": "我们开始准备圣诞节了。", "pinyin": "Wǒmen kāishǐ zhǔnbèi Shèngdànjié le.", "polski": "ło-men khaj-szy człen-pej szang-tan-dzie la", "znaczenie": "Zaczynamy przygotowania do świąt."},
-    {"znaki": "圣诞节在波兰很重要。", "pinyin": "Shèngdànjié zài Bōlán hěn zhòngyào.", "polski": "szang-tan-dzie dzaj po-lan chen czong-jał", "znaczenie": "W Polsce święta są bardzo ważne."},
-    {"znaki": "我和朋友见面，一起吃饭。", "pinyin": "Wǒ hé péngyou jiànmiàn, yìqǐ chīfàn.", "polski": "ło chy phang-joł dzien-mien i-ćhi czhy-fan", "znaczenie": "Spotykam się ze znajomymi, razem jemy."},
-    {"znaki": "我在看一本书。", "pinyin": "Wǒ zài kàn yì běn shū.", "polski": "ło dzaj khan i pen szu", "znaczenie": "Czytam książkę."},
-    {"znaki": "很有意思。", "pinyin": "Hěn yǒu yìsi.", "polski": "chen joł i-sy", "znaczenie": "Bardzo ciekawa."},
-    {"znaki": "我也做一点工作。", "pinyin": "Wǒ yě zuò yìdiǎn gōngzuò.", "polski": "ło je dzło i-tien kong-dzło", "znaczenie": "Trochę też pracuję."},
-    {"znaki": "还去健身房。", "pinyin": "Hái qù jiànshēnfáng.", "polski": "chaj ćhü dzien-szen-fang", "znaczenie": "I chodzę na siłownię."},
-    {"znaki": "你呢？周末过得怎么样？", "pinyin": "Nǐ ne? Zhōumò guò de zěnmeyàng?", "polski": "ni na, czoł-mo kło da dzen-ma-jang", "znaczenie": "A jak ci minął weekend?"}
+    {"znaki": "我这个周末过得很好。", "pinyin": "Wǒ zhège zhōumò guò de hěn hǎo.", "polski": "ło czy-ka czoł-mo kło da chen chał", "znaczenie": "Mam bardzo udany weekend.",
+     "kroki": [
+      {"znaki": "周末", "pinyin": "zhōumò", "polski": "czoł-mo", "znaczenie": "weekend"},
+      {"znaki": "这个周末", "pinyin": "zhège zhōumò", "polski": "czy-ka czoł-mo", "znaczenie": "ten weekend"},
+      {"znaki": "很好", "pinyin": "hěn hǎo", "polski": "chen chał", "znaczenie": "bardzo dobrze"},
+      {"znaki": "过得很好", "pinyin": "guò de hěn hǎo", "polski": "kło da chen chał", "znaczenie": "mija bardzo dobrze"}
+     ]},
+    {"znaki": "终于下雪了！", "pinyin": "Zhōngyú xià xuě le!", "polski": "czong-ü sia süe la", "znaczenie": "W końcu spadł śnieg!",
+     "kroki": [
+      {"znaki": "雪", "pinyin": "xuě", "polski": "süe", "znaczenie": "śnieg"},
+      {"znaki": "下雪", "pinyin": "xià xuě", "polski": "sia süe", "znaczenie": "pada śnieg"},
+      {"znaki": "下雪了", "pinyin": "xià xuě le", "polski": "sia süe la", "znaczenie": "spadł śnieg"},
+      {"znaki": "终于", "pinyin": "zhōngyú", "polski": "czong-ü", "znaczenie": "w końcu"}
+     ]},
+    {"znaki": "外面很冷，但是很漂亮。", "pinyin": "Wàimiàn hěn lěng, dànshì hěn piàoliang.", "polski": "łaj-mien chen lang tan-szy chen phiał-liang", "znaczenie": "Na dworze zimno, ale pięknie.",
+     "kroki": [
+      {"znaki": "冷", "pinyin": "lěng", "polski": "lang", "znaczenie": "zimno"},
+      {"znaki": "很冷", "pinyin": "hěn lěng", "polski": "chen lang", "znaczenie": "bardzo zimno"},
+      {"znaki": "外面很冷", "pinyin": "wàimiàn hěn lěng", "polski": "łaj-mien chen lang", "znaczenie": "na dworze zimno"},
+      {"znaki": "很漂亮", "pinyin": "hěn piàoliang", "polski": "chen phiał-liang", "znaczenie": "bardzo pięknie"},
+      {"znaki": "但是很漂亮", "pinyin": "dànshì hěn piàoliang", "polski": "tan-szy chen phiał-liang", "znaczenie": "ale pięknie"}
+     ]},
+    {"znaki": "我们开始准备圣诞节了。", "pinyin": "Wǒmen kāishǐ zhǔnbèi Shèngdànjié le.", "polski": "ło-men khaj-szy człen-pej szang-tan-dzie la", "znaczenie": "Zaczynamy przygotowania do świąt.",
+     "kroki": [
+      {"znaki": "圣诞节", "pinyin": "Shèngdànjié", "polski": "szang-tan-dzie", "znaczenie": "Boże Narodzenie"},
+      {"znaki": "准备圣诞节", "pinyin": "zhǔnbèi Shèngdànjié", "polski": "człen-pej szang-tan-dzie", "znaczenie": "przygotowywać święta"},
+      {"znaki": "开始", "pinyin": "kāishǐ", "polski": "khaj-szy", "znaczenie": "zaczynać"}
+     ]},
+    {"znaki": "圣诞节在波兰很重要。", "pinyin": "Shèngdànjié zài Bōlán hěn zhòngyào.", "polski": "szang-tan-dzie dzaj po-lan chen czong-jał", "znaczenie": "W Polsce święta są bardzo ważne.",
+     "kroki": [
+      {"znaki": "重要", "pinyin": "zhòngyào", "polski": "czong-jał", "znaczenie": "ważne"},
+      {"znaki": "很重要", "pinyin": "hěn zhòngyào", "polski": "chen czong-jał", "znaczenie": "bardzo ważne"},
+      {"znaki": "在波兰", "pinyin": "zài Bōlán", "polski": "dzaj po-lan", "znaczenie": "w Polsce"}
+     ]},
+    {"znaki": "我和朋友见面，一起吃饭。", "pinyin": "Wǒ hé péngyou jiànmiàn, yìqǐ chīfàn.", "polski": "ło chy phang-joł dzien-mien i-ćhi czhy-fan", "znaczenie": "Spotykam się ze znajomymi, razem jemy.",
+     "kroki": [
+      {"znaki": "和朋友", "pinyin": "hé péngyou", "polski": "chy phang-joł", "znaczenie": "ze znajomymi"},
+      {"znaki": "见面", "pinyin": "jiànmiàn", "polski": "dzien-mien", "znaczenie": "spotkać się"},
+      {"znaki": "我和朋友见面", "pinyin": "wǒ hé péngyou jiànmiàn", "polski": "ło chy phang-joł dzien-mien", "znaczenie": "spotykam się ze znajomymi"},
+      {"znaki": "一起吃饭", "pinyin": "yìqǐ chīfàn", "polski": "i-ćhi czhy-fan", "znaczenie": "razem jeść"}
+     ]},
+    {"znaki": "我在看一本书。", "pinyin": "Wǒ zài kàn yì běn shū.", "polski": "ło dzaj khan i pen szu", "znaczenie": "Czytam książkę.",
+     "kroki": [
+      {"znaki": "书", "pinyin": "shū", "polski": "szu", "znaczenie": "książka"},
+      {"znaki": "一本书", "pinyin": "yì běn shū", "polski": "i pen szu", "znaczenie": "jedna książka"}
+     ]},
+    {"znaki": "很有意思。", "pinyin": "Hěn yǒu yìsi.", "polski": "chen joł i-sy", "znaczenie": "Bardzo ciekawa.",
+     "kroki": [
+      {"znaki": "有意思", "pinyin": "yǒu yìsi", "polski": "joł i-sy", "znaczenie": "ciekawe"}
+     ]},
+    {"znaki": "我也做一点工作。", "pinyin": "Wǒ yě zuò yìdiǎn gōngzuò.", "polski": "ło je dzło i-tien kong-dzło", "znaczenie": "Trochę też pracuję.",
+     "kroki": [
+      {"znaki": "工作", "pinyin": "gōngzuò", "polski": "kong-dzło", "znaczenie": "praca"},
+      {"znaki": "一点工作", "pinyin": "yìdiǎn gōngzuò", "polski": "i-tien kong-dzło", "znaczenie": "trochę pracy"},
+      {"znaki": "做一点工作", "pinyin": "zuò yìdiǎn gōngzuò", "polski": "dzło i-tien kong-dzło", "znaczenie": "robię trochę pracy"}
+     ]},
+    {"znaki": "还去健身房。", "pinyin": "Hái qù jiànshēnfáng.", "polski": "chaj ćhü dzien-szen-fang", "znaczenie": "I chodzę na siłownię.",
+     "kroki": [
+      {"znaki": "健身房", "pinyin": "jiànshēnfáng", "polski": "dzien-szen-fang", "znaczenie": "siłownia"},
+      {"znaki": "去健身房", "pinyin": "qù jiànshēnfáng", "polski": "ćhü dzien-szen-fang", "znaczenie": "iść na siłownię"}
+     ]},
+    {"znaki": "你呢？周末过得怎么样？", "pinyin": "Nǐ ne? Zhōumò guò de zěnmeyàng?", "polski": "ni na, czoł-mo kło da dzen-ma-jang", "znaczenie": "A jak ci minął weekend?",
+     "kroki": [
+      {"znaki": "你呢？", "pinyin": "Nǐ ne?", "polski": "ni na", "znaczenie": "A ty?"},
+      {"znaki": "怎么样", "pinyin": "zěnmeyàng", "polski": "dzen-ma-jang", "znaczenie": "jak?"},
+      {"znaki": "周末过得怎么样", "pinyin": "zhōumò guò de zěnmeyàng", "polski": "czoł-mo kło da dzen-ma-jang", "znaczenie": "jak minął weekend"}
+     ]}
    ]
   }
  ],

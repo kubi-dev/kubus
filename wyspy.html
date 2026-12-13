@@ -35,6 +35,8 @@
   .znaczek { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); white-space: nowrap; }
   .znaczek.ok { background: var(--ok-bg); color: var(--ok-ink); }
   .kiedy { font-size: 13px; color: var(--muted); margin: 6px 0 10px; line-height: 1.4; }
+  .czesc-h { font-size: 14px; font-weight: 700; margin: 14px 0 4px; }
+  .czesc-pod { display: block; margin: 8px 0 4px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); text-decoration: none; font-size: 14px; }
   .pod-h { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 12px 0 4px; }
   .guziki { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 2px; }
   .btn { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
@@ -284,7 +286,20 @@ for (const w of DATA.wyspy) {
   });
   odswiezZnaczek(w, c.querySelector(".znaczek"));
   for (const s of w.pytania) wiersz(s, c.querySelector(".py"));
-  const wiersze = w.zdania.map(s => wiersz(s, c.querySelector(".zd")));
+  const zdBox = c.querySelector(".zd");
+  // wyspa w częściach: nagłówek części przed jej zdaniami, a po nich guzik jej odcinka (zdania budowane krok po kroku)
+  const czesci = [];
+  if (w.czesci) { let i0 = 0; w.czesci.forEach((cz, n) => { czesci[i0] = { cz, n: n + 1, ost: i0 + cz.zdan - 1 }; i0 += cz.zdan; }); }
+  let biezaca = null;
+  const wiersze = w.zdania.map((s, i) => {
+    if (czesci[i]) { biezaca = czesci[i]; zdBox.insertAdjacentHTML("beforeend", `<div class="czesc-h">${esc(biezaca.cz.ikona || "")} ${biezaca.n}. ${esc(biezaca.cz.nazwa)}</div>`); }
+    const r = wiersz(s, zdBox);
+    if (biezaca && i === biezaca.ost && biezaca.cz.podcast) {
+      const p = biezaca.cz.podcast;
+      zdBox.insertAdjacentHTML("beforeend", `<a class="czesc-pod" href="../podcast/#wyspa-${esc(w.id)}-${biezaca.n}">🎧 część ${biezaca.n}: ${esc(biezaca.cz.nazwa.toLowerCase())}, krok po kroku · ${Math.round(p.sekund / 60)} min</a>`);
+    }
+    return r;
+  });
   const panel = c.querySelector(".cw");
   c.querySelector("[data-a=calosc]").addEventListener("click", () => grajCalosc(w.zdania, wiersze));
   c.querySelector("[data-a=cw]").addEventListener("click", () => {

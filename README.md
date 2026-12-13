@@ -84,6 +84,12 @@ nowsza zmiana wyspy wygrywa).
 Każda wyspa ma odcinek podcastu `wyspy/wyspa-<id>.mp3` (`podcast.build_island_podcast`) w schemacie odcinka lekcji, tylko ze zdań
 „Twoja wyspa” (pytania to jej kwestie), polski lektor czyta pole `znaczenie`. Odcinki są na stronie `podcast/` po odcinku zbiorczym,
 a karta wyspy ma guzik „🎧 podcast” z linkiem do nich.
+Wyspa z polem `czesci` (`[{nazwa, ikona, zdan}]`, np. „Mój weekend”: do świąt, do książki, reszta) ma zamiast tego odcinek na część
+(`wyspy/wyspa-<id>-<n>.mp3`, `podcast.build_island_parts_podcast`): każde zdanie budowane z pola `kroki` (krótkie kawałki od słów
+z kart do całego zdania, każdy z pinyin/polski/znaczenie), potem „całe zdanie”, przypomnienie poprzedniego, na końcu zdania części
+po kolei z pamięci dwa razy. Kroki są tylko w odcinkach. Na stronie wysp nagłówek części stoi przed jej zdaniami, a guzik odcinka
+zaraz po nich; guzik otwiera odcinek na stronie `podcast/`, bo strony z `wymowa.js` nie mają elementu `<audio>`.
+Why: 2026-12-13 user: zdania po 10 słów, a zna półtora, więc trzeba je budować krok po kroku z małych kawałków.
 
 Na później (sugestie z filmu o wyspach, https://www.youtube.com/watch?v=iYh_9t8MEWg, przegląd wysp z userem 2026-12-03):
 - Historie: 2–3 zabawne albo ciekawe opowieści z Tajlandii lub podróży, po 4–6 krótkich zdań; według filmu dają najlepsze rozmowy.

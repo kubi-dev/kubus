@@ -278,6 +278,7 @@ def build_wyspy(karty):
     out = ROOT / "wyspy"; out.mkdir(exist_ok=True)
     audio = {}
     zdania = [z for w in data["wyspy"] for z in w["pytania"] + w["zdania"]] + data["mosty"] + data["ratunek"]
+    zdania += [k for w in data["wyspy"] for z in w["zdania"] for k in z.get("kroki", [])]  # kroki budowania zdania (odcinki części)
     for z in zdania:
         k = talia.get(norm(z["znaki"]))
         if k:
@@ -292,13 +293,23 @@ def build_wyspy(karty):
     data["audio"] = audio
     odcinki = []
     for w in data["wyspy"]:
-        for z in w["zdania"]:
+        ze_krokami = w["zdania"] + [k for z in w["zdania"] for k in z.get("kroki", [])]
+        for z in ze_krokami:
             if z["znaki"] in audio: z["audio"] = audio[z["znaki"]]
         pod = None
-        if not NO_AUDIO:
+        if w.get("czesci"):  # wyspa w częściach: odcinek na część, zdania budowane z kroków; na stronie odcinek po swoich zdaniach
+            czesci = []
+            if not NO_AUDIO:
+                try: czesci = podcast.build_island_parts_podcast(out, w)
+                except Exception as e: print(f"  ! wyspa {w['id']}: {e}", file=sys.stderr)
+            for n, (c, p) in enumerate(zip(w["czesci"], czesci), 1):
+                c["podcast"] = p
+                if p: odcinki.append({"id": f"wyspa-{w['id']}-{n}", "tytul": f"{w['ikona']} Wyspa: {w['nazwa']} · {n}. {c['nazwa']}", "src": f"../wyspy/{p['plik']}?v={p['sekund']}", "sekund": p["sekund"], "n": p["n"], "data": ""})
+        elif not NO_AUDIO:
             try: pod = podcast.build_island_podcast(out, w)
             except Exception as e: print(f"  ! wyspa {w['id']}: {e}", file=sys.stderr)
-        for z in w["zdania"]: z.pop("audio", None)
+        for z in ze_krokami: z.pop("audio", None)
+        for z in w["zdania"]: z.pop("kroki", None)  # kroki są tylko w odcinkach, strona ich nie pokazuje
         w["podcast"] = pod
         if pod: odcinki.append({"id": "wyspa-" + w["id"], "tytul": f"{w['ikona']} Wyspa: {w['nazwa']}", "src": f"../wyspy/{pod['plik']}?v={pod['sekund']}", "sekund": pod["sekund"], "n": pod["n"], "data": ""})
     html = WYSPY.replace("{{DATA_JSON}}", json.dumps(data, ensure_ascii=False)).replace("{{WERSJA}}", WERSJA).replace("{{SYNC_URL}}", SYNC_URL)
