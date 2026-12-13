@@ -27,7 +27,10 @@
   .intro { color: var(--muted); font-size: 14px; margin: 0 0 8px; line-height: 1.5; }
   .intro b { color: var(--ink); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
-  .wyspa-h { display: flex; align-items: center; gap: 8px; }
+  .wyspa-h { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .wyspa-h .strz { color: var(--muted); font-size: 14px; transition: transform .15s; }
+  .card.otwarta .wyspa-h .strz { transform: rotate(90deg); }
+  .card.zwinieta .kiedy { margin-bottom: 0; }
   .wyspa-h .n { flex: 1; font-size: 18px; font-weight: 700; }
   .znaczek { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); white-space: nowrap; }
   .znaczek.ok { background: var(--ok-bg); color: var(--ok-ink); }
@@ -263,13 +266,22 @@ function odswiezZnaczek(w, el) {
 
 for (const w of DATA.wyspy) {
   const c = document.createElement("div"); c.className = "card"; c.id = "w-" + w.id;
-  c.innerHTML = `<div class="wyspa-h"><span style="font-size:22px">${esc(w.ikona)}</span><span class="n">${esc(w.nazwa)}</span><span class="znaczek"></span></div>
+  c.innerHTML = `<div class="wyspa-h"><span style="font-size:22px">${esc(w.ikona)}</span><span class="n">${esc(w.nazwa)}</span><span class="znaczek"></span><span class="strz">▶</span></div>
     <div class="kiedy">${esc(w.kiedy)}</div>
+    <div class="tresc" hidden>
     <div class="pod-h">Kiedy usłyszysz</div><div class="slowa py"></div>
     <div class="pod-h">Twoja wyspa</div><div class="slowa zd"></div>
     <div class="guziki"><button class="btn" type="button" data-a="calosc">▶ posłuchaj całej</button><button class="btn main" type="button" data-a="cw">🎯 ćwicz</button>${w.podcast ? `<a class="btn" href="../podcast/#wyspa-${esc(w.id)}" style="text-decoration:none">🎧 podcast</a>` : ""}</div>
-    <div class="cw" hidden></div>`;
+    <div class="cw" hidden></div></div>`;
   $("wyspy").appendChild(c);
+  // domyślnie zwinięta (łatwiej przeglądać); klik w nagłówek albo opis rozwija i zwija, zwinięcie przerywa granie
+  const tresc = c.querySelector(".tresc");
+  const ustawOtwarta = (o) => { tresc.hidden = !o; c.classList.toggle("otwarta", o); c.classList.toggle("zwinieta", !o); };
+  ustawOtwarta(false);
+  for (const el of [c.querySelector(".wyspa-h"), c.querySelector(".kiedy")]) el.addEventListener("click", () => {
+    const o = tresc.hidden; ustawOtwarta(o);
+    if (!o) { nrOdtworzenia++; odznacz(); }
+  });
   odswiezZnaczek(w, c.querySelector(".znaczek"));
   for (const s of w.pytania) wiersz(s, c.querySelector(".py"));
   const wiersze = w.zdania.map(s => wiersz(s, c.querySelector(".zd")));
