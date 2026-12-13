@@ -291,7 +291,7 @@ def build_wyspy(karty):
         except Exception as e: print(f"  ! {e}", file=sys.stderr)
     data["audio"] = audio
     odcinki = []
-    for w in data["wyspy"][:2]:  # TYMCZASOWO: 2 wyspy do odsłuchu, reszta po akceptacji
+    for w in data["wyspy"]:
         for z in w["zdania"]:
             if z["znaki"] in audio: z["audio"] = audio[z["znaki"]]
         pod = None

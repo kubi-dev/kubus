@@ -81,6 +81,9 @@ bierze pinyin, zapis i znaczenie z talii (znaczek L1/L3); nowe zdania mają te p
 i nie trafiają do talii. Ćwiczenie: „ze znaczeniem”, potem „z pamięci”; wyspa przejdzie z pamięci bez podpowiedzi =
 opanowana (`localStorage kubus.wyspy` i worker `GET/PUT /wyspy`, osobny klucz KV `wyspy`, ten sam adres i klucz co powtórka;
 nowsza zmiana wyspy wygrywa).
+Każda wyspa ma odcinek podcastu `wyspy/wyspa-<id>.mp3` (`podcast.build_island_podcast`) w schemacie odcinka lekcji, tylko ze zdań
+„Twoja wyspa” (pytania to jej kwestie), polski lektor czyta pole `znaczenie`. Odcinki są na stronie `podcast/` po odcinku zbiorczym,
+a karta wyspy ma guzik „🎧 podcast” z linkiem do nich.
 
 Na później (sugestie z filmu o wyspach, https://www.youtube.com/watch?v=iYh_9t8MEWg, przegląd wysp z userem 2026-12-03):
 - Historie: 2–3 zabawne albo ciekawe opowieści z Tajlandii lub podróży, po 4–6 krótkich zdań; według filmu dają najlepsze rozmowy.
