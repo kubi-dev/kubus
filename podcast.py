@@ -140,7 +140,7 @@ def build_island_parts_podcast(out_dir, w):
     for n, c in enumerate(w["czesci"], 1):
         zd = [z for z in w["zdania"][i0:i0 + c["zdan"]] if z.get("audio")]; i0 += c["zdan"]
         dest = out_dir / f"wyspa-{w['id']}-{n}.mp3"; man = out_dir / f"wyspa-{w['id']}-{n}.json"
-        opis = {"wersja": 1, "nazwa": w["nazwa"], "czesc": c["nazwa"],
+        opis = {"wersja": 2, "nazwa": w["nazwa"], "czesc": c["nazwa"],
                 "zdania": [[z["znaki"], z["znaczenie"], [[k["znaki"], k["znaczenie"]] for k in z.get("kroki", []) if k.get("audio")]] for z in zd],
                 "pauzy": [PRZERWA, list(PAUZA_POWTORZ), list(PAUZA_PRZYPOMNIJ)]}
         if _manifest_ok(dest, man, opis):
@@ -150,7 +150,9 @@ def build_island_parts_podcast(out_dir, w):
                         "zh": pcm(out_dir / "audio" / f"{z['audio']}.mp3"), "slow": pcm(out_dir / "audio" / f"{z['audio']}-slow.mp3")}
         seg = [pcm(ensure_pl(out_dir, f"Wyspa. {w['nazwa']}. Część {LICZEBNIK[n - 1]}. {c['nazwa']}.")), cisza(0.6),
                pcm(ensure_pl(out_dir, "Każde zdanie budujemy z małych kawałków. Posłuchaj i powtórz. Gdy usłyszysz tylko polski, powiedz sam po chińsku.")), cisza(1.2)]
-        cale = []
+        # kawałki: zdanie po zdaniu (pierwsze ze wstępem) i powtórka na końcu; odtwarzacz na stronie wysp gra je po kolei przez
+        # Web Audio (cały odcinek naraz to ponad 100 MB po zdekodowaniu na iPhonie), strona podcastu gra cały plik
+        kawalki, cale = [], []
         for i, z in enumerate(zd):
             for k in z.get("kroki", []):
                 if k.get("audio"): nowy(seg, zw(k))
@@ -158,12 +160,18 @@ def build_island_parts_podcast(out_dir, w):
             seg += [cisza(0.3), pcm(ensure_pl(out_dir, "Całe zdanie.")), cisza(0.4)]
             nowy(seg, cale[-1])
             if i >= 1: przypomnij(seg, cale[i - 1])
+            kawalki.append((z["znaczenie"], seg)); seg = []
         for przejscie in range(2):
             seg += [cisza(0.8), pcm(ensure_pl(out_dir, "Teraz całe zdania po kolei. Mów sam." if przejscie == 0 else "Jeszcze raz.")), cisza(1.2)]
             for z in cale: przypomnij(seg, z, dluzej=0.3)
         seg += [cisza(0.6), pcm(ensure_pl(out_dir, f"Koniec części {['pierwszej', 'drugiej', 'trzeciej', 'czwartej', 'piątej', 'szóstej'][n - 1]}."))]
-        sek = zapisz(seg, dest)
-        wynik = {"plik": dest.name, "sekund": round(sek), "n": len(zd)}
+        kawalki.append(("całe zdania z pamięci", seg))
+        sek = zapisz([s for _, sg in kawalki for s in sg], dest)
+        kaw = []
+        for j, (tyt, sg) in enumerate(kawalki, 1):
+            f = out_dir / f"wyspa-{w['id']}-{n}-{j}.mp3"
+            kaw.append({"plik": f.name, "sekund": round(zapisz(sg, f), 1), "tytul": tyt})
+        wynik = {"plik": dest.name, "sekund": round(sek), "n": len(zd), "kawalki": kaw}
         man.write_text(json.dumps({"opis": opis, "wynik": wynik}, ensure_ascii=False), encoding="utf-8")
         print(f"  podcast: {dest.relative_to(ROOT)} {sek/60:.1f} min, {len(zd)} zdań")
         wyniki.append(wynik)

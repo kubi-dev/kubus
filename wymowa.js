@@ -27,7 +27,7 @@
 //       naZywo: (g) => {} = gierka: bez ekranu mówienia, co klatkę g = { hz, st (półtony od zwykłego głosu) } albo null (cisza);
 //       maxMs = najdłuższe nagranie (domyślnie 15 s, bufor mieści 32 s)
 //     ekran: () => ({ polski, pinyin, znaczenie, doslownie, bezWymowy }) = co widać nad guzikiem w trakcie mówienia (bezWymowy: bez polskiej wymowy i znaczenia słowo po słowie; doslownie: „dobry · przyjaciel”)  wynik wstępny moduł pokazuje w przycisku; strony nie ruszają układu w trakcie mówienia
-//   Wymowa.graj(url, { onEnd(przerwane) }) -> Promise<bool>;  Wymowa.stopAudio();  Wymowa.preload(url)
+//   Wymowa.graj(url, { onEnd(przerwane), od }) -> Promise<bool> (od = sekunda startu, odtwarzacz odcinka na stronie wysp);  Wymowa.stopAudio();  Wymowa.preload(url)
 //   result = { alts: [...], gotFinal, error, heldMs, started, wys: { ty: [Hz], cel: [Hz] | null, ref }, ocena (tylkoGlos) }
 //   Wymowa.render(result, target) -> { cls, html, grade }
 (function () {
@@ -465,7 +465,8 @@
     const z = c.createBufferSource(); z.buffer = buf; z.connect(c.destination);
     const g = { z, opts }; zrodlo = g;
     z.onended = () => { if (zrodlo === g) { zrodlo = null; if (opts.onEnd) { try { opts.onEnd(false); } catch (e) {} } } };
-    z.start();
+    const od = Math.max(0, Math.min(Number(opts.od) || 0, buf.duration - 0.05));
+    if (od) z.start(0, od); else z.start();
     return c.currentTime;
   }
   // true po uruchomieniu odtwarzania, false gdy przerwane przez następne graj()/stopAudio()/mikrofon;

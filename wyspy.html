@@ -36,6 +36,17 @@
   .znaczek.ok { background: var(--ok-bg); color: var(--ok-ink); }
   .kiedy { font-size: 13px; color: var(--muted); margin: 6px 0 10px; line-height: 1.4; }
   .czesc-h { font-size: 14px; font-weight: 700; margin: 14px 0 4px; }
+  .odt { margin: 8px 0 6px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); }
+  .odt-t { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .odt-g { display: flex; align-items: center; gap: 6px; }
+  .odt-b { font: inherit; font-size: 16px; width: 38px; height: 38px; flex: none; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .odt-play { width: 46px; height: 46px; font-size: 20px; }
+  .odt-i { flex: 1; min-width: 0; margin-left: 4px; }
+  .odt-k { font-size: 13px; line-height: 1.3; }
+  .odt-p { height: 4px; border-radius: 2px; background: var(--line); margin: 6px 0 3px; overflow: hidden; }
+  .odt-p i { display: block; height: 100%; width: 0; background: var(--ink); }
+  .odt-c { font-size: 11px; color: var(--muted); }
+  .odt-l { display: block; font-size: 12px; color: var(--muted); margin-top: 8px; }
   .czesc-pod { display: block; margin: 8px 0 4px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); text-decoration: none; font-size: 14px; }
   .pod-h { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 12px 0 4px; }
   .guziki { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 2px; }
@@ -260,6 +271,62 @@ function cwiczenie(w, panel, znaczek) {
   pokaz();
 }
 
+// ---- odtwarzacz odcinka części (wyspa z "czesci"): kawałki zdanie po zdaniu grane po kolei przez Wymowa.graj (bez <audio>,
+// cały odcinek naraz byłby za duży do zdekodowania na iPhonie). Pauza = stop i zapamiętane miejsce (od), wznowienie gra od niego.
+// Każde inne granie, mikrofon i wyjście ze strony zatrzymują odcinek tak samo jak pauza. Miejsce zapisane w localStorage.
+let nrOdcinka = 0;
+function odtwarzacz(box, w, n, cz) {
+  const K = cz.podcast.kawalki || [], KLUCZ_ODT = `kubus.wyspy.odt.${w.id}-${n}`;
+  const razem = K.reduce((s, x) => s + x.sekund, 0);
+  const przed = j => K.slice(0, j).reduce((s, x) => s + x.sekund, 0);
+  const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  let k = 0, od = 0, gra = false, t0 = 0, moje = 0, timer = 0;
+  try { const z = JSON.parse(localStorage.getItem(KLUCZ_ODT) || "null"); if (z && z.k < K.length) { k = z.k; od = z.od || 0; } } catch (e) {}
+  const d = document.createElement("div"); d.className = "odt";
+  d.innerHTML = `<div class="odt-t">🎧 Część ${n}: ${esc(cz.nazwa.toLowerCase())}, krok po kroku · ${fmt(razem)}</div>
+    <div class="odt-g"><button type="button" class="odt-b" data-a="wstecz" aria-label="poprzednie zdanie">⏮</button><button type="button" class="odt-b odt-play" data-a="gra" aria-label="graj">▶</button><button type="button" class="odt-b" data-a="dalej" aria-label="następne zdanie">⏭</button>
+    <div class="odt-i"><div class="odt-k"></div><div class="odt-p"><i></i></div><div class="odt-c"></div></div></div>
+    <a class="odt-l" href="../podcast/#wyspa-${esc(w.id)}-${n}">z zablokowanym ekranem: posłuchaj na stronie podcastu</a>`;
+  box.appendChild(d);
+  const q = s => d.querySelector(s);
+  const poz = () => gra && t0 ? od + (performance.now() - t0) / 1000 : od;
+  const zapisz = () => { try { localStorage.setItem(KLUCZ_ODT, JSON.stringify({ k, od })); } catch (e) {} };
+  function rysuj() {
+    const p = Math.min(K[k] ? K[k].sekund : 0, poz()), teraz = przed(k) + p;
+    q(".odt-play").textContent = gra ? "⏸" : "▶";
+    q(".odt-k").textContent = K[k] ? (k < K.length - 1 ? `zdanie ${k + 1} z ${K.length - 1}: ${K[k].tytul}` : "na koniec: " + K[k].tytul) : "";
+    q(".odt-p i").style.width = (razem ? 100 * teraz / razem : 0) + "%";
+    q(".odt-c").textContent = `${fmt(teraz)} / ${fmt(razem)}`;
+  }
+  async function start() {
+    const nr = ++nrOdcinka; moje = nr;
+    nrOdtworzenia++; odznacz();                 // przerywa „posłuchaj całej” i podświetlenie wiersza
+    gra = true; t0 = 0; rysuj();
+    clearInterval(timer); timer = setInterval(rysuj, 500);
+    if (K[k + 1]) { try { Wymowa.preload(K[k + 1].plik + "?v=" + K[k + 1].sekund).catch(() => {}); } catch (e) {} }
+    let ok = false;
+    try {
+      ok = await Wymowa.graj(K[k].plik + "?v=" + K[k].sekund, { od, onEnd: (przerwane) => {
+        if (nr !== nrOdcinka) return;
+        if (przerwane) { od = poz(); gra = false; clearInterval(timer); zapisz(); rysuj(); return; }
+        k++; od = 0;
+        if (k < K.length) { zapisz(); start(); }
+        else { k = 0; gra = false; clearInterval(timer); zapisz(); rysuj(); }
+      } });
+    } catch (e) { ok = false; }
+    if (nr !== nrOdcinka) return;
+    if (ok) t0 = performance.now(); else { gra = false; clearInterval(timer); rysuj(); }
+  }
+  function skocz(j) { k = Math.max(0, Math.min(K.length - 1, j)); od = 0; zapisz(); if (gra) start(); else rysuj(); }
+  d.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.a === "gra") { if (gra) Wymowa.stopAudio(); else start(); }
+    else if (b.dataset.a === "wstecz") skocz(poz() > 3 ? k : k - 1);
+    else if (b.dataset.a === "dalej") skocz(k + 1);
+  });
+  rysuj();
+}
+
 function odswiezZnaczek(w, el) {
   const p = POSTEP[w.id];
   el.className = "znaczek" + (p && p.opanowana ? " ok" : "");
@@ -294,10 +361,7 @@ for (const w of DATA.wyspy) {
   const wiersze = w.zdania.map((s, i) => {
     if (czesci[i]) { biezaca = czesci[i]; zdBox.insertAdjacentHTML("beforeend", `<div class="czesc-h">${esc(biezaca.cz.ikona || "")} ${biezaca.n}. ${esc(biezaca.cz.nazwa)}</div>`); }
     const r = wiersz(s, zdBox);
-    if (biezaca && i === biezaca.ost && biezaca.cz.podcast) {
-      const p = biezaca.cz.podcast;
-      zdBox.insertAdjacentHTML("beforeend", `<a class="czesc-pod" href="../podcast/#wyspa-${esc(w.id)}-${biezaca.n}">🎧 część ${biezaca.n}: ${esc(biezaca.cz.nazwa.toLowerCase())}, krok po kroku · ${Math.round(p.sekund / 60)} min</a>`);
-    }
+    if (biezaca && i === biezaca.ost && biezaca.cz.podcast) odtwarzacz(zdBox, w, biezaca.n, biezaca.cz);
     return r;
   });
   const panel = c.querySelector(".cw");

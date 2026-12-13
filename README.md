@@ -87,8 +87,12 @@ a karta wyspy ma guzik „🎧 podcast” z linkiem do nich.
 Wyspa z polem `czesci` (`[{nazwa, ikona, zdan}]`, np. „Mój weekend”: do świąt, do książki, reszta) ma zamiast tego odcinek na część
 (`wyspy/wyspa-<id>-<n>.mp3`, `podcast.build_island_parts_podcast`): każde zdanie budowane z pola `kroki` (krótkie kawałki od słów
 z kart do całego zdania, każdy z pinyin/polski/znaczenie), potem „całe zdanie”, przypomnienie poprzedniego, na końcu zdania części
-po kolei z pamięci dwa razy. Kroki są tylko w odcinkach. Na stronie wysp nagłówek części stoi przed jej zdaniami, a guzik odcinka
-zaraz po nich; guzik otwiera odcinek na stronie `podcast/`, bo strony z `wymowa.js` nie mają elementu `<audio>`.
+po kolei z pamięci dwa razy. Kroki są tylko w odcinkach. Na stronie wysp nagłówek części stoi przed jej zdaniami, a odtwarzacz odcinka
+zaraz po nich (▶/⏸, ⏮ ⏭ po zdaniach, pasek, miejsce w `localStorage kubus.wyspy.odt.<id>-<n>`). Bez `<audio>` (strona ma `wymowa.js`):
+odcinek jest też pocięty na kawałki zdanie po zdaniu (`wyspa-<id>-<n>-<k>.mp3`, lista `kawalki` w wyniku), które grają po kolei
+przez `Wymowa.graj` z `od` (sekunda startu, wznowienie po pauzie); cały plik po zdekodowaniu miałby na iPhonie ponad 100 MB.
+Granie zatrzymuje się przy innym ▶, mikrofonie i wyjściu ze strony/blokadzie ekranu (jak każde granie z `wymowa.js`), dlatego pod
+odtwarzaczem jest link do tego samego odcinka na stronie `podcast/` (gra przy zablokowanym ekranie).
 Why: 2026-12-13 user: zdania po 10 słów, a zna półtora, więc trzeba je budować krok po kroku z małych kawałków.
 
 Na później (sugestie z filmu o wyspach, https://www.youtube.com/watch?v=iYh_9t8MEWg, przegląd wysp z userem 2026-12-03):
