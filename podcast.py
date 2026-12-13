@@ -83,6 +83,20 @@ def tytul_do_tts(tytul):
     """"Lekcja 2 · Jedzenie i napoje" -> "Lekcja druga. Jedzenie i napoje." (Google TTS czyta "2" jako "dwa")."""
     return tytul.replace("·", ".").strip() + "."
 
+def _odcinek_nauki(d, zw, tytul_tts, koniec_tts):
+    """Schemat odcinka lekcji: tytuł, każdy zwrot nowy (z przypomnieniem 4 zwroty później), na końcu wszystko w losowej kolejności."""
+    seg = [pcm(ensure_pl(d, tytul_tts)), cisza(0.6),
+           pcm(ensure_pl(d, "Posłuchaj i powtórz. Gdy usłyszysz tylko polski, powiedz sam po chińsku.")), cisza(1.2)]
+    for i, z in enumerate(zw):
+        nowy(seg, z)
+        if i >= ODSTEP_PRZYPOMNIENIA: przypomnij(seg, zw[i - ODSTEP_PRZYPOMNIENIA])
+    for z in zw[-ODSTEP_PRZYPOMNIENIA:]: przypomnij(seg, z)
+    seg += [cisza(0.8), pcm(ensure_pl(d, "Teraz wszystko jeszcze raz. Mów sam.")), cisza(1.2)]
+    kolej = zw[:]; random.Random(len(zw)).shuffle(kolej)
+    for z in kolej: przypomnij(seg, z, dluzej=0.3)
+    seg += [cisza(0.6), pcm(ensure_pl(d, koniec_tts))]
+    return seg
+
 def build_lesson_podcast(lesson_dir, data):
     """Odcinek lekcji. Zwraca {plik, sekund, n} albo None."""
     pozycje = [p for s in data["sekcje"] for p in s["pozycje"]]
@@ -92,20 +106,27 @@ def build_lesson_podcast(lesson_dir, data):
         return json.loads(man.read_text(encoding="utf-8"))["wynik"]
     zw = _zwroty(lesson_dir, pozycje)
     if not zw: return None
-    seg = [pcm(ensure_pl(lesson_dir, tytul_do_tts(data["tytul"]))), cisza(0.6),
-           pcm(ensure_pl(lesson_dir, "Posłuchaj i powtórz. Gdy usłyszysz tylko polski, powiedz sam po chińsku.")), cisza(1.2)]
-    for i, z in enumerate(zw):
-        nowy(seg, z)
-        if i >= ODSTEP_PRZYPOMNIENIA: przypomnij(seg, zw[i - ODSTEP_PRZYPOMNIENIA])
-    for z in zw[-ODSTEP_PRZYPOMNIENIA:]: przypomnij(seg, z)
-    seg += [cisza(0.8), pcm(ensure_pl(lesson_dir, "Teraz wszystko jeszcze raz. Mów sam.")), cisza(1.2)]
-    kolej = zw[:]; random.Random(len(zw)).shuffle(kolej)
-    for z in kolej: przypomnij(seg, z, dluzej=0.3)
-    seg += [cisza(0.6), pcm(ensure_pl(lesson_dir, "Koniec lekcji."))]
-    sek = zapisz(seg, dest)
+    sek = zapisz(_odcinek_nauki(lesson_dir, zw, tytul_do_tts(data["tytul"]), "Koniec lekcji."), dest)
     wynik = {"plik": "podcast.mp3", "sekund": round(sek), "n": len(zw)}
     man.write_text(json.dumps({"opis": opis, "wynik": wynik}, ensure_ascii=False), encoding="utf-8")
     print(f"  podcast: {dest.relative_to(ROOT)} {sek/60:.1f} min, {len(zw)} zwrotów")
+    return wynik
+
+def build_island_podcast(out_dir, w):
+    """Odcinek wyspy (wyspy/wyspa-<id>.mp3) w schemacie odcinka lekcji: zdania wyspy po kolei, polski = pole "znaczenie".
+    w = wyspa z wyspy.json po build_wyspy (każde zdanie ma "znaczenie" i klucz nagrania "audio"). Pytania nie wchodzą: to jej kwestie."""
+    dest = out_dir / f"wyspa-{w['id']}.mp3"; man = out_dir / f"wyspa-{w['id']}.json"
+    zd = [z for z in w["zdania"] if z.get("audio")]
+    opis = {"wersja": 1, "nazwa": w["nazwa"], "zwroty": [[z["znaki"], z["znaczenie"]] for z in zd], "pauzy": [PRZERWA, list(PAUZA_POWTORZ), list(PAUZA_PRZYPOMNIJ), ODSTEP_PRZYPOMNIENIA]}
+    if _manifest_ok(dest, man, opis):
+        return json.loads(man.read_text(encoding="utf-8"))["wynik"]
+    if not zd: return None
+    zw = [{"znaki": z["znaki"], "polski": z["znaczenie"], "pl": pcm(ensure_pl(out_dir, z["znaczenie"])),
+           "zh": pcm(out_dir / "audio" / f"{z['audio']}.mp3"), "slow": pcm(out_dir / "audio" / f"{z['audio']}-slow.mp3")} for z in zd]
+    sek = zapisz(_odcinek_nauki(out_dir, zw, f"Wyspa. {w['nazwa']}.", "Koniec wyspy."), dest)
+    wynik = {"plik": dest.name, "sekund": round(sek), "n": len(zw)}
+    man.write_text(json.dumps({"opis": opis, "wynik": wynik}, ensure_ascii=False), encoding="utf-8")
+    print(f"  podcast: {dest.relative_to(ROOT)} {sek/60:.1f} min, {len(zw)} zdań")
     return wynik
 
 def build_all_podcast(lessons):

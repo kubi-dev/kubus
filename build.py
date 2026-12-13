@@ -143,14 +143,15 @@ def build_scenki(lesson_dir, data):
                     "podcast": pod})
     return out
 
-def build_podcast(lessons):
-    """Strona podcast/index.html: odcinek zbiorczy + odcinki lekcji (mp3 buduje podcast.py)."""
+def build_podcast(lessons, wyspy=()):
+    """Strona podcast/index.html: odcinek zbiorczy + odcinki wysp + odcinki lekcji (mp3 buduje podcast.py)."""
     odcinki = []
     wsz = None
     if not NO_AUDIO:
         try: wsz = podcast.build_all_podcast(lessons)
         except Exception as e: print(f"  ! podcast wszystko: {e}", file=sys.stderr)
     if wsz: odcinki.append({"id": "wszystko", "tytul": "Wszystko do tej pory", "src": f"{wsz['plik']}?v={wsz['sekund']}", "sekund": wsz["sekund"], "n": wsz["n"], "data": ""})
+    odcinki += wyspy
     for l in sorted(lessons, key=lambda l: -l["numer"]):
         if l.get("podcast"):
             odcinki.append({"id": l["dir"], "tytul": l["tytul"], "src": f"../lekcje/{l['dir']}/{l['podcast']['plik']}?v={l['podcast']['sekund']}", "sekund": l["podcast"]["sekund"], "n": l["podcast"]["n"], "data": l["data"]})
@@ -270,7 +271,7 @@ def build_wyspy(karty):
     które padają w każdej rozmowie, plus mosty (jak wrócić na swoją wyspę) i koła ratunkowe. Zdanie podane samymi znakami
     bierze pinyin, zapis polski i znaczenie z talii (karta wygrywa, pole "lekcja" daje znaczek). Nagrania do wyspy/audio/."""
     f = ROOT / "wyspy.json"
-    if not f.exists(): return
+    if not f.exists(): return []
     data = json.loads(f.read_text(encoding="utf-8"))
     norm = lambda z: re.sub(r"[。？！，、…?!,. ]", "", z)
     talia = {norm(k["id"]): k for k in karty}
@@ -289,9 +290,21 @@ def build_wyspy(karty):
         try: audio[z["znaki"]] = ensure_audio(out, z["znaki"])
         except Exception as e: print(f"  ! {e}", file=sys.stderr)
     data["audio"] = audio
+    odcinki = []
+    for w in data["wyspy"][:2]:  # TYMCZASOWO: 2 wyspy do odsłuchu, reszta po akceptacji
+        for z in w["zdania"]:
+            if z["znaki"] in audio: z["audio"] = audio[z["znaki"]]
+        pod = None
+        if not NO_AUDIO:
+            try: pod = podcast.build_island_podcast(out, w)
+            except Exception as e: print(f"  ! wyspa {w['id']}: {e}", file=sys.stderr)
+        for z in w["zdania"]: z.pop("audio", None)
+        w["podcast"] = pod
+        if pod: odcinki.append({"id": "wyspa-" + w["id"], "tytul": f"{w['ikona']} Wyspa: {w['nazwa']}", "src": f"../wyspy/{pod['plik']}?v={pod['sekund']}", "sekund": pod["sekund"], "n": pod["n"], "data": ""})
     html = WYSPY.replace("{{DATA_JSON}}", json.dumps(data, ensure_ascii=False)).replace("{{WERSJA}}", WERSJA).replace("{{SYNC_URL}}", SYNC_URL)
     (out / "index.html").write_text(html, encoding="utf-8")
-    print(f"wyspy: {len(data['wyspy'])} wysp, {len(audio)} nagrań")
+    print(f"wyspy: {len(data['wyspy'])} wysp, {len(audio)} nagrań, {len(odcinki)} odcinków")
+    return odcinki
 
 def build_index(lessons, materialy, karty):
     """Strona główna (glowna.html): linki + wyszukiwarka po polsku we wszystkich zwrotach (ta sama talia i karta co ulubione/)."""
@@ -311,8 +324,8 @@ if __name__ == "__main__":
     materialy = [build_lesson(d) for d in sorted(p for p in (ROOT / "materialy").glob("*") if (p / "lekcja.json").exists())]
     karty = build_powtorka(lessons + materialy)
     build_index(lessons, materialy, karty)
-    build_podcast(lessons)
+    wyspy = build_wyspy(karty)
+    build_podcast(lessons, wyspy)
     build_wymowa(lessons)
     build_liczby()
-    build_wyspy(karty)
     print("index.html OK")

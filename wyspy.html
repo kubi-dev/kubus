@@ -267,7 +267,7 @@ for (const w of DATA.wyspy) {
     <div class="kiedy">${esc(w.kiedy)}</div>
     <div class="pod-h">Kiedy usłyszysz</div><div class="slowa py"></div>
     <div class="pod-h">Twoja wyspa</div><div class="slowa zd"></div>
-    <div class="guziki"><button class="btn" type="button" data-a="calosc">▶ posłuchaj całej</button><button class="btn main" type="button" data-a="cw">🎯 ćwicz</button></div>
+    <div class="guziki"><button class="btn" type="button" data-a="calosc">▶ posłuchaj całej</button><button class="btn main" type="button" data-a="cw">🎯 ćwicz</button>${w.podcast ? `<a class="btn" href="../podcast/#wyspa-${esc(w.id)}" style="text-decoration:none">🎧 podcast</a>` : ""}</div>
     <div class="cw" hidden></div>`;
   $("wyspy").appendChild(c);
   odswiezZnaczek(w, c.querySelector(".znaczek"));
