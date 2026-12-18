@@ -219,6 +219,50 @@
       {"znaki": "周末过得怎么样", "pinyin": "zhōumò guò de zěnmeyàng", "polski": "czoł-mo kło da dzen-ma-jang", "znaczenie": "jak minął weekend"}
      ]}
    ]
+  },
+  {
+   "id": "styczen",
+   "nazwa": "Wracam w styczniu",
+   "ikona": "💌",
+   "kiedy": "Gdy pisze, że tęskni, pyta, dokąd przyjeżdżasz, albo mówi, że wraca do Chin i żebyś ją odwiedził.",
+   "czesci": [
+    {"nazwa": "Odpowiedź", "ikona": "💌", "zdan": 5}
+   ],
+   "pytania": [
+    {"znaki": "你在干什么？我想你。", "pinyin": "Nǐ zài gàn shénme? Wǒ xiǎng nǐ.", "polski": "ni dzaj kan szen-ma, ło siang ni", "znaczenie": "Co robisz? Tęsknię za tobą."},
+    {"znaki": "你来清迈吗？", "pinyin": "Nǐ lái Qīngmài ma?", "polski": "ni laj ćhing-maj ma", "znaczenie": "Przyjeżdżasz do Chiang Mai?"},
+    {"znaki": "我要回中国了。来找我吧！", "pinyin": "Wǒ yào huí Zhōngguó le. Lái zhǎo wǒ ba!", "polski": "ło jał chłej czong-kło la, laj czał ło pa", "znaczenie": "Wracam do Chin. Przyjedź do mnie!"}
+   ],
+   "zdania": [
+    {"znaki": "你的英文越来越好了！", "pinyin": "Nǐ de Yīngwén yuè lái yuè hǎo le!", "polski": "ni da ing-łen jüe laj jüe chał la", "znaczenie": "Twój angielski jest coraz lepszy!",
+     "kroki": [
+      {"znaki": "英文", "pinyin": "Yīngwén", "polski": "ing-łen", "znaczenie": "angielski"},
+      {"znaki": "你的英文", "pinyin": "nǐ de Yīngwén", "polski": "ni da ing-łen", "znaczenie": "twój angielski"},
+      {"znaki": "越来越好", "pinyin": "yuè lái yuè hǎo", "polski": "jüe laj jüe chał", "znaczenie": "coraz lepszy"}
+     ]},
+    {"znaki": "我也想你。", "pinyin": "Wǒ yě xiǎng nǐ.", "polski": "ło je siang ni", "znaczenie": "Też za tobą tęsknię.",
+     "kroki": [
+      {"znaki": "想你", "pinyin": "xiǎng nǐ", "polski": "siang ni", "znaczenie": "tęsknię za tobą"},
+      {"znaki": "我也想你", "pinyin": "wǒ yě xiǎng nǐ", "polski": "ło je siang ni", "znaczenie": "też za tobą tęsknię"}
+     ]},
+    {"znaki": "我一月初回清迈。", "pinyin": "Wǒ yī yuè chū huí Qīngmài.", "polski": "ło i jüe czhu chłej ćhing-maj", "znaczenie": "Wracam do Chiang Mai na początku stycznia.",
+     "kroki": [
+      {"znaki": "一月", "pinyin": "yī yuè", "polski": "i jüe", "znaczenie": "styczeń"},
+      {"znaki": "一月初", "pinyin": "yī yuè chū", "polski": "i jüe czhu", "znaczenie": "początek stycznia"},
+      {"znaki": "回清迈", "pinyin": "huí Qīngmài", "polski": "chłej ćhing-maj", "znaczenie": "wracam do Chiang Mai"}
+     ]},
+    {"znaki": "你什么时候去中国？", "pinyin": "Nǐ shénme shíhou qù Zhōngguó?", "polski": "ni szen-ma szy-choł ćhü czong-kło", "znaczenie": "Kiedy jedziesz do Chin?",
+     "kroki": [
+      {"znaki": "什么时候", "pinyin": "shénme shíhou", "polski": "szen-ma szy-choł", "znaczenie": "kiedy"},
+      {"znaki": "去中国", "pinyin": "qù Zhōngguó", "polski": "ćhü czong-kło", "znaczenie": "jechać do Chin"}
+     ]},
+    {"znaki": "你之后还回清迈吗？", "pinyin": "Nǐ zhīhòu hái huí Qīngmài ma?", "polski": "ni czy-choł chaj chłej ćhing-maj ma", "znaczenie": "Wracasz potem do Chiang Mai?",
+     "kroki": [
+      {"znaki": "之后", "pinyin": "zhīhòu", "polski": "czy-choł", "znaczenie": "potem"},
+      {"znaki": "回清迈", "pinyin": "huí Qīngmài", "polski": "chłej ćhing-maj", "znaczenie": "wracać do Chiang Mai"},
+      {"znaki": "还回清迈吗", "pinyin": "hái huí Qīngmài ma", "polski": "chaj chłej ćhing-maj ma", "znaczenie": "wracasz jeszcze do Chiang Mai?"}
+     ]}
+   ]
   }
  ],
  "mosty": [
