@@ -234,11 +234,10 @@
     {"znaki": "我要回中国了。来找我吧！", "pinyin": "Wǒ yào huí Zhōngguó le. Lái zhǎo wǒ ba!", "polski": "ło jał chłej czong-kło la, laj czał ło pa", "znaczenie": "Wracam do Chin. Przyjedź do mnie!"}
    ],
    "zdania": [
-    {"znaki": "你的英文越来越好了！", "pinyin": "Nǐ de Yīngwén yuè lái yuè hǎo le!", "polski": "ni da ing-łen jüe laj jüe chał la", "znaczenie": "Twój angielski jest coraz lepszy!",
+    {"znaki": "你英语很好！", "pinyin": "Nǐ Yīngyǔ hěn hǎo!", "polski": "ni ing-ü chen chał", "znaczenie": "Świetnie mówisz po angielsku!",
      "kroki": [
-      {"znaki": "英文", "pinyin": "Yīngwén", "polski": "ing-łen", "znaczenie": "angielski"},
-      {"znaki": "你的英文", "pinyin": "nǐ de Yīngwén", "polski": "ni da ing-łen", "znaczenie": "twój angielski"},
-      {"znaki": "越来越好", "pinyin": "yuè lái yuè hǎo", "polski": "jüe laj jüe chał", "znaczenie": "coraz lepszy"}
+      {"znaki": "英语", "pinyin": "Yīngyǔ", "polski": "ing-ü", "znaczenie": "angielski"},
+      {"znaki": "很好", "pinyin": "hěn hǎo", "polski": "chen chał", "znaczenie": "bardzo dobrze"}
      ]},
     {"znaki": "我也想你。", "pinyin": "Wǒ yě xiǎng nǐ.", "polski": "ło je siang ni", "znaczenie": "Też za tobą tęsknię.",
      "kroki": [
