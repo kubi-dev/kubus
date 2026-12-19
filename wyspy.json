@@ -262,6 +262,22 @@
       {"znaki": "还回清迈吗", "pinyin": "hái huí Qīngmài ma", "polski": "chaj chłej ćhing-maj ma", "znaczenie": "wracasz jeszcze do Chiang Mai?"}
      ]}
    ]
+  },
+  {
+   "id": "wechat",
+   "nazwa": "Ona jest w Chinach",
+   "ikona": "✈️",
+   "kiedy": "Gdy piszesz na WeChacie z dziewczyną, która już wróciła do Chin.",
+   "pytania": [
+    {"znaki": "我已经回中国了。", "pinyin": "Wǒ yǐjīng huí Zhōngguó le.", "polski": "ło i-dzing chłej czong-kło la", "znaczenie": "Już wróciłam do Chin."}
+   ],
+   "zdania": [
+    {"znaki": "好的，那我们先微信聊吧。", "pinyin": "Hǎo de, nà wǒmen xiān Wēixìn liáo ba.", "polski": "chał da, na ło-men sien łej-sin liał pa", "znaczenie": "Dobra, to na razie gadamy na WeChacie."},
+    {"znaki": "以后我去找你，或者你来找我。", "pinyin": "Yǐhòu wǒ qù zhǎo nǐ, huòzhě nǐ lái zhǎo wǒ.", "polski": "i-choł ło ćhü czał ni, chło-czy ni laj czał ło", "znaczenie": "Potem albo ja przyjadę do ciebie, albo ty do mnie."},
+    {"znaki": "希望你在家过得开心！", "pinyin": "Xīwàng nǐ zài jiā guò de kāixīn!", "polski": "si-łang ni dzaj dzia kło da khaj-sin", "znaczenie": "Mam nadzieję, że dobrze ci w domu."},
+    {"znaki": "你一定在吃你最喜欢吃的东西。", "pinyin": "Nǐ yídìng zài chī nǐ zuì xǐhuan chī de dōngxi.", "polski": "ni i-ting dzaj czhy ni dzłej si-chłan czhy da tong-si", "znaczenie": "Na pewno jesz swoje ulubione jedzenie."},
+    {"znaki": "还和朋友们一起玩吧！", "pinyin": "Hái hé péngyoumen yìqǐ wán ba!", "polski": "chaj chy phang-joł-men i-ćhi łan pa", "znaczenie": "I spędzasz czas z przyjaciółmi."}
+   ]
   }
  ],
  "mosty": [
