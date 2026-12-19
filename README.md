@@ -97,7 +97,7 @@ Why: 2026-12-13 user: zdania po 10 słów, a zna półtora, więc trzeba je budo
 Tryby na stronie (przełącznik na karcie wyspy, tylko gdy wyspa ma kroki): 🌱 początkujący pokazuje przed każdym zdaniem jego kroki
 (wcięte wiersze) i „ćwicz” przechodzi kroki, potem całe zdanie; 💪 pro pokazuje i ćwiczy same zdania. Opanowana tylko z pamięci w pro.
 Bez wyboru usera wyspa z krokami jeszcze nieopanowana jest w trybie początkującym, reszta w pro (`localStorage kubus.wyspy.tryb`).
-Każda nowa wyspa dostaje kroki i `czesci` (zasada w `CLAUDE.md`). Why: 2026-12-19 wyspa „Ona jest w Chinach” od razu dawała długie zdania.
+Każda nowa wyspa dostaje kroki i `czesci` (zasada w `CLAUDE.md`: kroki to coraz dłuższe zdania, nie słówka). Why: 2026-12-19 wyspa „Ona jest w Chinach” od razu dawała długie zdania.
 
 Na później (sugestie z filmu o wyspach, https://www.youtube.com/watch?v=iYh_9t8MEWg, przegląd wysp z userem 2026-12-03):
 - Historie: 2–3 zabawne albo ciekawe opowieści z Tajlandii lub podróży, po 4–6 krótkich zdań; według filmu dają najlepsze rozmowy.
