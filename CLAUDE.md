@@ -54,6 +54,16 @@ Zanim dodasz kartę, porównaj ją z całą talią (`powtorka/karty.json`) po zn
 
 Why: 2026-11-12 HSK 1 · krok 2 dostał 30 kart, z czego 8 trzeba było usunąć; user wcześniej prosił, żeby nie dodawać prawie takich samych kart, i był wściekły.
 
+## Wyspy: dwa tryby, nowa wyspa zawsze dla początkującego
+
+Strona `wyspy/` ma na każdej wyspie przełącznik 🌱 początkujący / 💪 pro. Początkujący: każde zdanie budowane krok po kroku z pola `kroki` (krótkie kawałki od słów, które user już zna z talii, do całego zdania). Pro: same zdania.
+
+- Każdą nową wyspę (i nowe zdania na wyspie) robisz od razu z `kroki` w każdym zdaniu i z polem `czesci` (choćby jedna część), żeby był odcinek budowania zdań. Wyjątek: user powie inaczej albo zna już prawie wszystkie słowa z wyspy (sprawdź w `powtorka/karty.json`), wtedy powiedz mu, że bez kroków i czemu.
+- Kroki zaczynaj od słów i zwrotów z talii (`powtorka/karty.json`), żeby budować na tym, co user zna, i nie zamulać: znanego słowa nie rozbijaj dalej, nowe słowo dodaj jako osobny krok, potem łącz w coraz dłuższe kawałki. Każdy krok ma `znaki`, `pinyin`, `polski` (z `python3 zapis.py zapisz`), `znaczenie`.
+- Strona sama wybiera tryb: wyspa z krokami jeszcze nieopanowana startuje w trybie początkującym, opanowana w pro; wybór usera zostaje w `localStorage kubus.wyspy.tryb`.
+
+Why: 2026-12-19 user o wyspie „Ona jest w Chinach”: „nie uczy mnie stopniowo tylko od razu wpierdala całe długie zdania, których nie znam”.
+
 ## Zanim zmienisz dźwięk albo mikrofon
 
 `wymowa.js` ma za sobą kilkadziesiąt poprawek pod iOS i kilka cofniętych. Zanim coś w nim zmienisz:

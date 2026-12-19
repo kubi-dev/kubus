@@ -35,6 +35,14 @@
   .znaczek { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); white-space: nowrap; }
   .znaczek.ok { background: var(--ok-bg); color: var(--ok-ink); }
   .kiedy { font-size: 13px; color: var(--muted); margin: 6px 0 10px; line-height: 1.4; }
+  .trybw { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 0; }
+  .trybw button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .trybw button.on { border-color: var(--accent); background: var(--accent-soft); }
+  .trybw-op { font-size: 12px; color: var(--muted); margin: 4px 0 0; line-height: 1.4; }
+  .w.krok { margin-left: 22px; padding: 3px 8px; background: transparent; border-left: 2px solid var(--line); border-radius: 0 10px 10px 0; }
+  .w.krok .ppl { font-size: 14px; font-weight: 500; }
+  .w.krok .play { width: 30px; height: 30px; font-size: 13px; }
+  .card.pro .w.krok { display: none; }
   .czesc-h { font-size: 14px; font-weight: 700; margin: 14px 0 4px; }
   .odt { margin: 8px 0 6px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); }
   .odt-t { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
@@ -99,6 +107,7 @@
 <main>
   <p class="intro">Metoda Borisa Szechtmana, który uczył języków amerykańskich dyplomatów. W rozmowie i tak padają ciągle te same tematy: kim jesteś, skąd, co robisz, co lubisz. Na każdy masz gotowy krótki monolog, czyli <b>wyspę</b>, wykuty na pamięć tak, że mówisz go płynnie bez myślenia.</p>
   <p class="intro">W rozmowie trzymasz się wysp. <b>Mostami</b> przerzucasz rozmowę z jej tematu na swoją wyspę. Gdy brakuje słów, nie milkniesz: bierzesz <b>koło ratunkowe</b> albo mówisz prościej, słowami, które znasz.</p>
+  <p class="intro">Dwa tryby. <b>🌱 Początkujący</b>: każde zdanie budujesz z małych kawałków, od słów, które już znasz, do całego zdania. <b>💪 Pro</b>: same zdania. Nowa wyspa startuje w trybie początkującym, opanowana w pro; przełączasz na karcie wyspy.</p>
   <p class="intro">Jak ćwiczyć: najpierw posłuchaj całej wyspy kilka razy. Potem „ćwicz”: widzisz znaczenie, mówisz po chińsku. Na koniec „z pamięci”: tylko numer zdania. Wyspa jest opanowana, gdy przejdziesz ją z pamięci bez podpowiedzi.</p>
 
   <div id="wyspy"></div>
@@ -152,6 +161,14 @@ async function syncPostep(wyslij) {
 }
 const zapiszPostep = () => { zapiszLokalnie(); syncPostep(true); };
 
+// tryb wyspy: "pocz" (zdania budowane z kroków, pole "kroki") albo "pro" (same zdania); wybór w localStorage na urządzeniu.
+// Bez wyboru: wyspa z krokami, jeszcze nieopanowana = początkujący, reszta = pro.
+const KLUCZ_TRYB = "kubus.wyspy.tryb";
+let TRYB = {};
+try { TRYB = JSON.parse(localStorage.getItem(KLUCZ_TRYB) || "{}") || {}; } catch (e) {}
+const maKroki = w => w.zdania.some(z => z.kroki && z.kroki.length);
+const trybWyspy = w => !maKroki(w) ? "pro" : (TRYB[w.id] || (POSTEP[w.id] && POSTEP[w.id].opanowana ? "pro" : "pocz"));
+
 // ---- audio: mp3 z wyspy/audio/ przez Wymowa.graj (Web Audio, bez <audio>) ----
 let grajacy = null, nrOdtworzenia = 0;
 function odznacz() { if (grajacy) { grajacy.classList.remove("playing"); grajacy = null; } }
@@ -203,8 +220,8 @@ function bindMic(btn, out, s, opcje) {
   etykieta(btn, opcje.etykieta || "🎤 mów");
 }
 
-function wiersz(s, box) {
-  const d = document.createElement("div"); d.className = "w";
+function wiersz(s, box, krok) {
+  const d = document.createElement("div"); d.className = "w" + (krok ? " krok" : "");
   d.innerHTML = `<button class="play" type="button" aria-label="posłuchaj">▶</button>
     <span class="info"><span class="ppl">${esc(s.polski)}</span><span class="zn">${esc(s.znaki)}</span>${s.lekcja ? `<span class="lk">${s.lekcja > 100 ? "HSK" : "L" + s.lekcja}</span>` : ""}<br>
     <span class="mn">${esc(s.znaczenie)}</span>${s.opis ? `<div class="op">${esc(s.opis)}</div>` : ""}</span>
@@ -216,8 +233,10 @@ function wiersz(s, box) {
 }
 
 // ---- ćwiczenie jednej wyspy: zdanie po zdaniu, dobrze = następne, źle = podpowiedź i jeszcze raz ----
-function cwiczenie(w, panel, znaczek) {
-  const zd = w.zdania;
+// w trybie początkującym przed każdym zdaniem idą jego kroki (od słów do całego zdania); opanowana tylko w pro, z pamięci
+function cwiczenie(w, panel, znaczek, pocz) {
+  const zd = pocz ? w.zdania.flatMap(z => [...(z.kroki || []).map(k => ({ ...k, krok: true })), z]) : w.zdania;
+  const nrZd = []; { let n = 0; for (const s of zd) nrZd.push(s.krok ? n + 1 : ++n); }
   let tryb = "znaczenie", i = 0, pokazana = false, pierwsza = true, bezPodp = 0, timer = null;
   panel.innerHTML = `<div class="tryby"><button type="button" data-t="znaczenie">ze znaczeniem</button><button type="button" data-t="pamiec">z pamięci</button></div>
     <div class="nr"></div><div class="co"></div><div class="podp"></div>
@@ -232,14 +251,14 @@ function cwiczenie(w, panel, znaczek) {
       const wszystko = bezPodp === zd.length;
       q(".nr").textContent = "koniec wyspy";
       q(".co").textContent = wszystko ? "✓ cała wyspa bez podpowiedzi" : `bez podpowiedzi: ${bezPodp} z ${zd.length}`;
-      q(".podp").textContent = wszystko && tryb === "pamiec" ? "Opanowana. Powtarzaj czasem, żeby nie uciekła." : (wszystko ? "Teraz spróbuj „z pamięci”." : "Jeszcze raz od początku.");
+      q(".podp").textContent = wszystko && tryb === "pamiec" ? (pocz ? "Dobrze. Teraz przełącz wyspę na 💪 pro i powiedz same zdania." : "Opanowana. Powtarzaj czasem, żeby nie uciekła.") : (wszystko ? "Teraz spróbuj „z pamięci”." : "Jeszcze raz od początku.");
       q(".g").hidden = true; res.hidden = true; q(".stan").innerHTML = `<button class="btn main" type="button" data-a="znowu">od początku</button>`;
-      if (wszystko && tryb === "pamiec") { POSTEP[w.id] = { opanowana: new Date().toISOString().slice(0, 10), z: Date.now() }; zapiszPostep(); odswiezZnaczek(w, znaczek); }
+      if (wszystko && tryb === "pamiec" && !pocz) { POSTEP[w.id] = { opanowana: new Date().toISOString().slice(0, 10), z: Date.now() }; zapiszPostep(); odswiezZnaczek(w, znaczek); }
       return;
     }
     const s = zd[i];
     q(".g").hidden = false;
-    q(".nr").textContent = `zdanie ${i + 1} z ${zd.length}`;
+    q(".nr").textContent = pocz ? `zdanie ${nrZd[i]} z ${w.zdania.length}` + (s.krok ? " · kawałek" : " · całe") : `zdanie ${i + 1} z ${zd.length}`;
     q(".co").textContent = tryb === "znaczenie" || pokazana ? s.znaczenie : "…";
     q(".podp").innerHTML = pokazana ? `<b>${esc(s.polski)}</b>` : "";
     res.hidden = true;
@@ -337,6 +356,7 @@ for (const w of DATA.wyspy) {
     <div class="kiedy">${esc(w.kiedy)}</div>
     <div class="tresc" hidden>
     <div class="pod-h">Kiedy usłyszysz</div><div class="slowa py"></div>
+    ${maKroki(w) ? `<div class="trybw"><button type="button" data-tryb="pocz">🌱 początkujący</button><button type="button" data-tryb="pro">💪 pro</button></div><div class="trybw-op"></div>` : ""}
     <div class="pod-h">Twoja wyspa</div><div class="slowa zd"></div>
     <div class="guziki"><button class="btn" type="button" data-a="calosc">▶ posłuchaj całej</button><button class="btn main" type="button" data-a="cw">🎯 ćwicz</button>${w.podcast ? `<a class="btn" href="../podcast/#wyspa-${esc(w.id)}" style="text-decoration:none">🎧 podcast</a>` : ""}</div>
     <div class="cw" hidden></div></div>`;
@@ -358,15 +378,29 @@ for (const w of DATA.wyspy) {
   let biezaca = null;
   const wiersze = w.zdania.map((s, i) => {
     if (czesci[i]) { biezaca = czesci[i]; zdBox.insertAdjacentHTML("beforeend", `<div class="czesc-h">${esc(biezaca.cz.ikona || "")} ${biezaca.n}. ${esc(biezaca.cz.nazwa)}</div>`); }
+    for (const k of s.kroki || []) wiersz(k, zdBox, true);
     const r = wiersz(s, zdBox);
     if (biezaca && i === biezaca.ost && biezaca.cz.podcast) odtwarzacz(zdBox, w, biezaca.n, biezaca.cz);
     return r;
   });
   const panel = c.querySelector(".cw");
+  const ustawTryb = () => {
+    const t = trybWyspy(w);
+    c.classList.toggle("pro", t === "pro");
+    for (const b of c.querySelectorAll("[data-tryb]")) b.classList.toggle("on", b.dataset.tryb === t);
+    const op = c.querySelector(".trybw-op");
+    if (op) op.textContent = t === "pro" ? "Same zdania." : "Każde zdanie budujesz z kawałków, od słów, które znasz.";
+    panel.hidden = true; panel.dataset.gotowe = "";
+  };
+  for (const b of c.querySelectorAll("[data-tryb]")) b.addEventListener("click", () => {
+    TRYB[w.id] = b.dataset.tryb; try { localStorage.setItem(KLUCZ_TRYB, JSON.stringify(TRYB)); } catch (e) {}
+    nrOdtworzenia++; odznacz(); ustawTryb();
+  });
+  ustawTryb();
   c.querySelector("[data-a=calosc]").addEventListener("click", () => grajCalosc(w.zdania, wiersze));
   c.querySelector("[data-a=cw]").addEventListener("click", () => {
     if (!panel.hidden) { panel.hidden = true; return; }
-    if (!panel.dataset.gotowe) { cwiczenie(w, panel, c.querySelector(".znaczek")); panel.dataset.gotowe = "1"; }
+    if (!panel.dataset.gotowe) { cwiczenie(w, panel, c.querySelector(".znaczek"), trybWyspy(w) === "pocz"); panel.dataset.gotowe = "1"; }
     panel.hidden = false;
     panel.scrollIntoView({ behavior: "smooth", block: "center" });
   });

@@ -309,7 +309,6 @@ def build_wyspy(karty):
             try: pod = podcast.build_island_podcast(out, w)
             except Exception as e: print(f"  ! wyspa {w['id']}: {e}", file=sys.stderr)
         for z in ze_krokami: z.pop("audio", None)
-        for z in w["zdania"]: z.pop("kroki", None)  # kroki są tylko w odcinkach, strona ich nie pokazuje
         w["podcast"] = pod
         if pod: odcinki.append({"id": "wyspa-" + w["id"], "tytul": f"{w['ikona']} Wyspa: {w['nazwa']}", "src": f"../wyspy/{pod['plik']}?v={pod['sekund']}", "sekund": pod["sekund"], "n": pod["n"], "data": ""})
     html = WYSPY.replace("{{DATA_JSON}}", json.dumps(data, ensure_ascii=False)).replace("{{WERSJA}}", WERSJA).replace("{{SYNC_URL}}", SYNC_URL)

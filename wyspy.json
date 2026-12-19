@@ -268,15 +268,43 @@
    "nazwa": "Ona jest w Chinach",
    "ikona": "✈️",
    "kiedy": "Gdy piszesz na WeChacie z dziewczyną, która już wróciła do Chin.",
+   "czesci": [{"nazwa": "Odpowiedź", "ikona": "✈️", "zdan": 5}],
    "pytania": [
     {"znaki": "我已经回中国了。", "pinyin": "Wǒ yǐjīng huí Zhōngguó le.", "polski": "ło i-dzing chłej czong-kło la", "znaczenie": "Już wróciłam do Chin."}
    ],
    "zdania": [
-    {"znaki": "好的，那我们先微信聊吧。", "pinyin": "Hǎo de, nà wǒmen xiān Wēixìn liáo ba.", "polski": "chał da, na ło-men sien łej-sin liał pa", "znaczenie": "Dobra, to na razie gadamy na WeChacie."},
-    {"znaki": "以后我去找你，或者你来找我。", "pinyin": "Yǐhòu wǒ qù zhǎo nǐ, huòzhě nǐ lái zhǎo wǒ.", "polski": "i-choł ło ćhü czał ni, chło-czy ni laj czał ło", "znaczenie": "Potem albo ja przyjadę do ciebie, albo ty do mnie."},
-    {"znaki": "希望你在家过得开心！", "pinyin": "Xīwàng nǐ zài jiā guò de kāixīn!", "polski": "si-łang ni dzaj dzia kło da khaj-sin", "znaczenie": "Mam nadzieję, że dobrze ci w domu."},
-    {"znaki": "你一定在吃你最喜欢吃的东西。", "pinyin": "Nǐ yídìng zài chī nǐ zuì xǐhuan chī de dōngxi.", "polski": "ni i-ting dzaj czhy ni dzłej si-chłan czhy da tong-si", "znaczenie": "Na pewno jesz swoje ulubione jedzenie."},
-    {"znaki": "还和朋友们一起玩吧！", "pinyin": "Hái hé péngyoumen yìqǐ wán ba!", "polski": "chaj chy phang-joł-men i-ćhi łan pa", "znaczenie": "I spędzasz czas z przyjaciółmi."}
+    {"znaki": "好的，那我们先微信聊吧。", "pinyin": "Hǎo de, nà wǒmen xiān Wēixìn liáo ba.", "polski": "chał da, na ło-men sien łej-sin liał pa", "znaczenie": "Dobra, to na razie gadamy na WeChacie.", "kroki": [
+      {"znaki": "微信聊", "pinyin": "Wēixìn liáo", "polski": "łej-sin liał", "znaczenie": "gadać na WeChacie"},
+      {"znaki": "先微信聊", "pinyin": "xiān Wēixìn liáo", "polski": "sien łej-sin liał", "znaczenie": "na razie na WeChacie"},
+      {"znaki": "我们先微信聊吧", "pinyin": "wǒmen xiān Wēixìn liáo ba", "polski": "ło-men sien łej-sin liał pa", "znaczenie": "to na razie gadajmy na WeChacie"},
+      {"znaki": "好的", "pinyin": "hǎo de", "polski": "chał da", "znaczenie": "dobra"}
+    ]},
+    {"znaki": "以后我去找你，或者你来找我。", "pinyin": "Yǐhòu wǒ qù zhǎo nǐ, huòzhě nǐ lái zhǎo wǒ.", "polski": "i-choł ło ćhü czał ni, chło-czy ni laj czał ło", "znaczenie": "Potem albo ja przyjadę do ciebie, albo ty do mnie.", "kroki": [
+      {"znaki": "找你", "pinyin": "zhǎo nǐ", "polski": "czał ni", "znaczenie": "odwiedzić cię"},
+      {"znaki": "我去找你", "pinyin": "wǒ qù zhǎo nǐ", "polski": "ło ćhü czał ni", "znaczenie": "przyjadę do ciebie"},
+      {"znaki": "你来找我", "pinyin": "nǐ lái zhǎo wǒ", "polski": "ni laj czał ło", "znaczenie": "przyjedziesz do mnie"},
+      {"znaki": "或者", "pinyin": "huòzhě", "polski": "chło-czy", "znaczenie": "albo"},
+      {"znaki": "以后", "pinyin": "yǐhòu", "polski": "i-choł", "znaczenie": "potem"}
+    ]},
+    {"znaki": "希望你在家过得开心！", "pinyin": "Xīwàng nǐ zài jiā guò de kāixīn!", "polski": "si-łang ni dzaj dzia kło da khaj-sin", "znaczenie": "Mam nadzieję, że dobrze ci w domu.", "kroki": [
+      {"znaki": "过得开心", "pinyin": "guò de kāixīn", "polski": "kło da khaj-sin", "znaczenie": "miło spędzać czas"},
+      {"znaki": "在家", "pinyin": "zài jiā", "polski": "dzaj dzia", "znaczenie": "w domu"},
+      {"znaki": "你在家过得开心", "pinyin": "nǐ zài jiā guò de kāixīn", "polski": "ni dzaj dzia kło da khaj-sin", "znaczenie": "dobrze ci w domu"},
+      {"znaki": "希望", "pinyin": "xīwàng", "polski": "si-łang", "znaczenie": "mam nadzieję"}
+    ]},
+    {"znaki": "你一定在吃你最喜欢吃的东西。", "pinyin": "Nǐ yídìng zài chī nǐ zuì xǐhuan chī de dōngxi.", "polski": "ni i-ting dzaj czhy ni dzłej si-chłan czhy da tong-si", "znaczenie": "Na pewno jesz swoje ulubione jedzenie.", "kroki": [
+      {"znaki": "东西", "pinyin": "dōngxi", "polski": "tong-si", "znaczenie": "rzeczy"},
+      {"znaki": "最喜欢吃", "pinyin": "zuì xǐhuan chī", "polski": "dzłej si-chłan czhy", "znaczenie": "najbardziej lubisz jeść"},
+      {"znaki": "最喜欢吃的东西", "pinyin": "zuì xǐhuan chī de dōngxi", "polski": "dzłej si-chłan czhy da tong-si", "znaczenie": "ulubione jedzenie"},
+      {"znaki": "在吃", "pinyin": "zài chī", "polski": "dzaj czhy", "znaczenie": "teraz jesz"},
+      {"znaki": "一定", "pinyin": "yídìng", "polski": "i-ting", "znaczenie": "na pewno"}
+    ]},
+    {"znaki": "还和朋友们一起玩吧！", "pinyin": "Hái hé péngyoumen yìqǐ wán ba!", "polski": "chaj chy phang-joł-men i-ćhi łan pa", "znaczenie": "I spędzasz czas z przyjaciółmi.", "kroki": [
+      {"znaki": "一起玩", "pinyin": "yìqǐ wán", "polski": "i-ćhi łan", "znaczenie": "spędzać razem czas"},
+      {"znaki": "和朋友们", "pinyin": "hé péngyoumen", "polski": "chy phang-joł-men", "znaczenie": "z przyjaciółmi"},
+      {"znaki": "和朋友们一起玩", "pinyin": "hé péngyoumen yìqǐ wán", "polski": "chy phang-joł-men i-ćhi łan", "znaczenie": "spędzasz czas z przyjaciółmi"},
+      {"znaki": "还", "pinyin": "hái", "polski": "chaj", "znaczenie": "i jeszcze"}
+    ]}
    ]
   }
  ],
