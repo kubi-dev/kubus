@@ -121,7 +121,6 @@
 <dialog id="dlg">
   <b>Ustawienia</b>
   <label>Nowych kart dziennie <input type="number" id="s-nowe" min="0" max="100"></label>
-  <label>Najwyżej kart dziennie, razem z zaległymi (0 = bez limitu) <input type="number" id="s-limit" min="0" max="999"></label>
   <label>Adres synchronizacji <input type="url" id="s-url" placeholder="https://….workers.dev"></label>
   <label>Klucz synchronizacji <input type="text" id="s-klucz" autocomplete="off"></label>
   <label>Rozpoznawanie mowy
@@ -145,8 +144,8 @@ const SYNC_URL_DOMYSLNY = "https://kubus-sync.dark-mud-b74c.workers.dev";
 const DZIEN = 24 * 3600 * 1000;
 // nowe karty z materiałów dodatkowych (HSK) dziennie, oprócz naszych; gdy naszych nowych brakuje, HSK dopełnia do limitu
 const HSK_DZIENNIE = 5;
-// najwięcej różnych kart dziennie (zaległe + nowe), gdy user nie ustawił inaczej w ⚙; 0 = bez limitu
-const LIMIT_DZIENNY = 60;
+// najwięcej różnych kart dziennie (zaległe + nowe); na stałe w kodzie na prośbę usera, celowo bez pola w ⚙
+const LIMIT_DZIENNY = 105;
 const $ = id => document.getElementById(id);
 
 // ---------- stan (localStorage + chmura) ----------
@@ -264,7 +263,6 @@ function pasujePolskie(k, wpis) {
 
 let kolejka = [], zrobione = 0, razem = 0, biezaca = null, wSesji = false;
 function stanKarty(id) { return stan.karty[id] || null; }
-function limitDzienny() { const l = stan.ustawienia.limit; return l === undefined ? LIMIT_DZIENNY : l || Infinity; }
 function ocenionaDzis(s) { return (s.z || 0) >= dzis(); }
 let czekaZaleglych = 0; // zaległe ponad limit, zostają na kolejne dni
 // Limit dzienny: liczą się różne karty ocenione dziś (pole z, więc wspólnie dla urządzeń). Najpierw najdłużej zaległe,
@@ -279,7 +277,7 @@ function zbudujKolejke(dodatkoweNowe, dodatkoweZalegle) {
     if (!s) (k.sciezka ? hsk : nasze).push({ id, k, typ });
     else if (zaIleDni(s) <= 0 && !wyczerpanaDzis(s)) wszystkieZalegle.push({ id, k, typ, s });
   }
-  const wolne = Math.max(0, limitDzienny() - Object.values(stan.karty).filter(ocenionaDzis).length);
+  const wolne = Math.max(0, LIMIT_DZIENNY - Object.values(stan.karty).filter(ocenionaDzis).length);
   const stare = wszystkieZalegle.filter(c => !ocenionaDzis(c.s)).sort((a, b) => a.s.termin - b.s.termin);
   const wybraneStare = stare.slice(0, wolne + (dodatkoweZalegle || 0));
   const zalegle = wszystkieZalegle.filter(c => ocenionaDzis(c.s)).concat(wybraneStare).map(({ id, k, typ }) => ({ id, k, typ }));
@@ -583,7 +581,7 @@ function koniec() {
   const naJutro = Object.entries(stan.karty).filter(([id, s]) => (zaIleDni(s) === 1 || (zaIleDni(s) < 1 && wyczerpanaDzis(s))) && (!f || String((KARTY_MAP[id.split("|")[0]] || {}).lekcja) === f)).length;
   const nieRuszone = KARTY.filter(k => (!f || String(k.lekcja) === f) && (!stanKarty(k.id + "|A") || !stanKarty(k.id + "|B"))).length;
   card.appendChild(el("div", "q", razem || czekaZaleglych ? "Koniec na dziś 🎉" : "Nic do powtórki"));
-  card.appendChild(el("div", "sum", `Jutro: ${Math.min(limitDzienny(), naJutro + czekaZaleglych)} kart.<br>${czekaZaleglych ? `Zaległe na kolejne dni: ${czekaZaleglych}.<br>` : ""}Słów jeszcze nie zaczętych: ${nieRuszone}.`));
+  card.appendChild(el("div", "sum", `Jutro: ${Math.min(LIMIT_DZIENNY, naJutro + czekaZaleglych)} kart.<br>${czekaZaleglych ? `Zaległe na kolejne dni: ${czekaZaleglych}.<br>` : ""}Słów jeszcze nie zaczętych: ${nieRuszone}.`));
   if (czekaZaleglych) {
     const b = el("button", "start", "jeszcze " + Math.min(20, czekaZaleglych) + " zaległych"); b.type = "button";
     b.addEventListener("click", () => { zbudujKolejke(0, 20); wSesji = true; nastepna(); });
@@ -610,13 +608,13 @@ function ekranStartowy() {
 
 // ---------- ustawienia ----------
 $("gear").addEventListener("click", () => {
-  $("s-nowe").value = stan.ustawienia.nowe; $("s-limit").value = stan.ustawienia.limit ?? LIMIT_DZIENNY; $("s-url").value = cfg.url; $("s-klucz").value = cfg.klucz;
+  $("s-nowe").value = stan.ustawienia.nowe; $("s-url").value = cfg.url; $("s-klucz").value = cfg.klucz;
   try { $("s-silnik").value = localStorage.getItem("kubus.wymowa.silnik") || "auto"; } catch (e) {}
   $("dlg").showModal();
 });
 $("s-anuluj").addEventListener("click", () => $("dlg").close());
 $("s-ok").addEventListener("click", () => {
-  stan.ustawienia = { nowe: Math.max(0, Number($("s-nowe").value) || 0), limit: Math.max(0, Number($("s-limit").value) || 0), z: Date.now() };
+  stan.ustawienia = { nowe: Math.max(0, Number($("s-nowe").value) || 0), z: Date.now() };
   cfg.url = $("s-url").value.trim(); cfg.klucz = $("s-klucz").value.trim(); zapiszCfg();
   try { localStorage.setItem("kubus.wymowa.silnik", $("s-silnik").value); } catch (e) {}
   Wymowa.diag("silnik: " + Wymowa.cfg().uzyj + " (ustawienie " + Wymowa.cfg().silnik + ")");
