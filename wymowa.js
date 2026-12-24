@@ -821,21 +821,25 @@
     if (Math.abs(dx) > 1) el.style.left = (left - dx) + "px";
     if (Math.abs(dy) > 1) el.style.top = (top - dy) + "px";
   }
+  // Górny pas ekranu należy do dymka „strona używa mikrofonu”, który przeglądarka na iPhonie kładzie na stronę przy starcie
+  // mikrofonu: blok nigdy tam nie wchodzi, więc dymek nie zasłania wymowy.
+  const PAS_DYMKA = 110;
   function ulozEkran(e, btn) {
     const r = btn.getBoundingClientRect(), d = e.firstChild, b = e.lastChild, cv = b.querySelector("canvas");
     d.style.width = r.width + "px"; d.style.height = r.height + "px";
     ustawFixed(d, r.left, r.top);
     const vv = window.visualViewport, gora = vv ? vv.offsetTop : 0, wys = vv ? vv.height : window.innerHeight;
-    const nadMiejsce = r.top - 12 - (gora + 8), podMiejsce = gora + wys - 8 - (r.bottom + 12);
+    const nadMiejsce = r.top - 12 - (gora + PAS_DYMKA), podMiejsce = gora + wys - 8 - Math.max(r.bottom + 12, gora + PAS_DYMKA);
     const naGorze = nadMiejsce >= b.offsetHeight || nadMiejsce >= podMiejsce;
-    // za mało miejsca po wybranej stronie: niższy wykres (min. 50 px), żeby blok zmieścił się obok guzika
+    // za mało miejsca po wybranej stronie: niższy wykres, a gdy i 50 px się nie mieści, blok bez wykresu (wymowa ważniejsza)
     const miejsce = naGorze ? nadMiejsce : podMiejsce, bezWykresu = b.offsetHeight - cv.offsetHeight;
-    const hw = Math.max(50, Math.min(110, miejsce - bezWykresu));
+    let hw = Math.min(110, miejsce - bezWykresu); if (hw < 50) hw = 0;
     if (Math.abs(cv.offsetHeight - hw) > 2) cv.style.height = hw + "px";
-    const top = naGorze ? r.top - 12 - b.offsetHeight : r.bottom + 12;
+    const pod = Math.max(r.bottom + 12, gora + PAS_DYMKA);   // guzik w górnym pasie: blok i tak zaczyna się pod pasem
+    const top = naGorze ? r.top - 12 - b.offsetHeight : pod;
     ustawFixed(b, null, top);
     const q = b.getBoundingClientRect();
-    if (q.bottom > r.top && q.top < r.bottom) ustawFixed(b, null, naGorze ? r.top - 12 - q.height : r.bottom + 12);
+    if (q.bottom > r.top && q.top < r.bottom) ustawFixed(b, null, naGorze ? r.top - 12 - q.height : pod);
     const q2 = b.getBoundingClientRect();
     ostatniaGeo = `g${Math.round(r.top)}-${Math.round(r.bottom)} b${Math.round(q2.top)}-${Math.round(q2.bottom)} v${Math.round(gora)}/${Math.round(wys)}/${vv ? vv.scale.toFixed(2) : 1} h${window.innerHeight}`;
   }

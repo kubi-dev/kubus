@@ -40,7 +40,7 @@ w `localStorage kubus.tony`. Worker potrzebuje sekretu `ANTHROPIC_API_KEY` (`npx
 
 ## Linia głosu (wysokość dźwięku)
 Przy każdym mikrofonie, od naciśnięcia do puszczenia, działa ekran mówienia: strona znika pod warstwą w kolorze tła
-z „dziurą” na guzik (guzik się nie rusza), a tuż nad guzikiem (pod nim, gdy nad nim brak miejsca) jest blok: polska wymowa,
+z „dziurą” na guzik (guzik się nie rusza), a tuż nad guzikiem (pod nim, gdy nad nim brak miejsca; górne 110 px ekranu zostają wolne na dymek przeglądarki „strona używa mikrofonu”, a gdy brak miejsca, blok traci wykres, nie wymowę) jest blok: polska wymowa,
 melodia sylab słowami z notatek („Cooo? · końcówka”, tony z pinyinu karty, dwa 3. tony pod rząd jak 你好), znaczenie,
 szara linia lektora i twoja niebieska rysowana na żywo. Strony podają treść w `Wymowa.bind(..., { ekran })`; powtórka,
 karta „powiedz po chińsku”: tylko znaczenie i wykres (`bezWymowy`), bo wymowa zdradziłaby odpowiedź. Po puszczeniu
