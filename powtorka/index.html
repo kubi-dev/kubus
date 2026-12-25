@@ -565,23 +565,8 @@ $("s-ok").addEventListener("click", () => {
   zapiszLokalnie(); $("dlg").close(); syncTeraz(false).then(() => { if (!wSesji) ekranStartowy(); });
 });
 
-// Jednorazowa naprawa kart zablokowanych na „jutro” (stary błąd zaokrąglania, do 2026-10-26): karta z co najmniej
-// 3 dobrymi/trudnymi odpowiedziami z rzędu i mnożnikiem na dnie dostaje mnożnik 2,0. Po synchronizacji, żeby nie nadpisać
-// nowszej oceny z innego urządzenia starą wersją z tego telefonu; zmiana z nowym z rozchodzi się przez worker.
-const NAPRAWA = KLUCZ_LS + ".naprawa-1";
-function naprawZablokowane() {
-  try { if (localStorage.getItem(NAPRAWA)) return; } catch (e) { return; }
-  let n = 0;
-  for (const id in stan.karty) {
-    const s = stan.karty[id];
-    if (s.reps >= 3 && s.ef <= 1.3) { stan.karty[id] = Object.assign({}, s, { ef: 2.0, z: Date.now() }); n++; }
-  }
-  try { localStorage.setItem(NAPRAWA, new Date().toISOString() + " " + n); } catch (e) {}
-  if (n) { zapiszLokalnie(); syncTeraz(false); }
-}
-
 if (!odtworzPoPrzeladowaniu()) ekranStartowy();
-syncTeraz(true).then((ok) => { if (ok || !cfg.url || !cfg.klucz) naprawZablokowane(); if (!wSesji) ekranStartowy(); });
+syncTeraz(true).then(() => { if (!wSesji) ekranStartowy(); });
 </script>
 </body>
 </html>
