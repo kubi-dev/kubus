@@ -7,6 +7,8 @@
 // GET /wyspy  -> postęp strony wysp {idWyspy: {opanowana, z}}; PUT /wyspy -> scalenie (nowsze z wygrywa), osobny klucz KV „wyspy”
 // POST /wynik (JSON) -> wynik jednej próby z mikrofonem (cel, co usłyszano, ocena; bez nagrania); KV „wynik:<czas>” na stałe, dane w metadanych
 // POST /trener -> trener wymowy (Claude): body = JSON z celem, tym co usłyszano i sylabami z tonami, odpowiedź JSON po polsku
+// POST /podcast {czesci: [[plik, od, ile], …]} -> skleja odcinek „Powtórka na dziś” z kawałków mp3 z ZWROTY_URL, {id, bajtow}; KV „podcast:<id>”, 7 dni
+// GET /podcast?id=&k= -> gotowy odcinek (mp3, z obsługą Range, bez której iPhone nie gra)
 // Autoryzacja: nagłówek "Authorization: Bearer <TOKEN>" (sekret workera). Klucz Anthropic: sekret ANTHROPIC_API_KEY.
 
 import Anthropic from "@anthropic-ai/sdk";
@@ -115,11 +117,60 @@ async function trener(body, env) {
   } catch (e) { return json({ error: "trener: " + (e.message || e) }, 502); }
 }
 
+// ---- odcinek „Powtórka na dziś” ----
+const BLAD = (s) => json({ error: s }, 400);
+async function sklejPodcast(req, env) {
+  let b;
+  try { b = await req.json(); } catch (e) { return BLAD("bad json"); }
+  const czesci = b && b.czesci;
+  if (!Array.isArray(czesci) || !czesci.length || czesci.length > 400) return BLAD("bad body");
+  let bajtow = 0;
+  for (const c of czesci) {
+    if (!Array.isArray(c) || !/^[\w-]+\.mp3\?v=[0-9a-f]+$/.test(c[0]) || !(Number.isInteger(c[1]) && c[1] >= 0) || !(Number.isInteger(c[2]) && c[2] > 0)) return BLAD("bad body");
+    bajtow += c[2];
+  }
+  const nazwy = [...new Set(czesci.map(c => c[0]))];
+  if (bajtow > 20 * 1024 * 1024 || nazwy.length > 40) return json({ error: "za długi odcinek" }, 413); // KV: 25 MB na wartość; 50 pobrań na żądanie
+  const pliki = {};
+  try {
+    await Promise.all(nazwy.map(async n => {
+      const r = await fetch(env.ZWROTY_URL + n);
+      if (!r.ok) throw new Error(n + " HTTP " + r.status);
+      pliki[n] = new Uint8Array(await r.arrayBuffer());
+    }));
+  } catch (e) { return json({ error: "nagrania: " + e.message }, 502); }
+  const out = new Uint8Array(bajtow);
+  let p = 0;
+  for (const [n, od, ile] of czesci) {
+    if (od + ile > pliki[n].length) return json({ error: "nagrania: stara wersja " + n }, 409);
+    out.set(pliki[n].subarray(od, od + ile), p); p += ile;
+  }
+  const h = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(JSON.stringify(czesci)));
+  const id = [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, "0")).join("");
+  await env.STAN.put("podcast:" + id, out, { expirationTtl: 7 * 86400 });
+  return json({ id, bajtow });
+}
+
+async function dajPodcast(req, url, env) {
+  const id = url.searchParams.get("id") || "";
+  if (!/^[0-9a-f]{40}$/.test(id)) return BLAD("bad id");
+  const buf = await env.STAN.get("podcast:" + id, "arrayBuffer");
+  if (!buf) return json({ error: "not found" }, 404);
+  const n = buf.byteLength, body = (b) => req.method === "HEAD" ? null : b;
+  const h = { "Content-Type": "audio/mpeg", "Accept-Ranges": "bytes", "Cache-Control": "private, max-age=86400", ...CORS };
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("Range") || "");
+  if (!m || (!m[1] && !m[2])) return new Response(body(buf), { headers: { ...h, "Content-Length": String(n) } });
+  const od = m[1] ? Number(m[1]) : Math.max(0, n - Number(m[2]));
+  const doo = m[1] && m[2] ? Math.min(n - 1, Number(m[2])) : n - 1;
+  if (od > doo) return new Response(null, { status: 416, headers: { ...h, "Content-Range": `bytes */${n}` } });
+  return new Response(body(buf.slice(od, doo + 1)), { status: 206, headers: { ...h, "Content-Range": `bytes ${od}-${doo}/${n}`, "Content-Length": String(doo - od + 1) } });
+}
+
 export default {
   async fetch(req, env, ctx) {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url);
-    if (!["/stan", "/wyspy", "/wymowa", "/trener", "/tts", "/dziennik", "/wynik"].includes(url.pathname)) return json({ error: "not found" }, 404);
+    if (!["/stan", "/wyspy", "/wymowa", "/trener", "/tts", "/dziennik", "/wynik", "/podcast"].includes(url.pathname)) return json({ error: "not found" }, 404);
     const auth = req.headers.get("Authorization") || "";
     const token = auth.startsWith("Bearer ") ? auth.slice(7) : url.searchParams.get("k");
     if (!env.TOKEN || token !== env.TOKEN) return json({ error: "unauthorized" }, 401);
@@ -133,6 +184,12 @@ export default {
         { headers: { "User-Agent": "Mozilla/5.0", "Referer": "https://translate.google.com/" } });
       if (!r.ok) return json({ error: "tts " + r.status }, 502);
       return new Response(r.body, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=2592000", ...CORS } });
+    }
+
+    if (url.pathname === "/podcast") {
+      if (req.method === "POST") return sklejPodcast(req, env);
+      if (req.method === "GET" || req.method === "HEAD") return dajPodcast(req, url, env);
+      return json({ error: "method" }, 405);
     }
 
     // POST /dziennik?powod=&strona= (tekst) -> dziennik mikrofonu z telefonu, gdy start się nie udał; KV „dziennik:”, 7 dni

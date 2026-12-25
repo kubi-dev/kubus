@@ -64,6 +64,13 @@ normalnie, pauza; 4 zwroty później i na końcu odcinka przypomnienie = polski,
 same przypomnienia, dwa przejścia w losowej kolejności. Manifest (`podcast.json`, `wszystko.json`) pomija przebudowę, gdy nic się
 nie zmieniło. Odtwarzacz zapamiętuje miejsce i tempo (`localStorage kubus.podcast.*`).
 
+Pierwszy na stronie jest odcinek „Powtórka na dziś”: każdy zwrot z dzisiejszej powtórki raz (ocenione dziś i te, które czekają),
+w losowej kolejności: polski, pauza (mówisz sam), chiński, pauza (powtarzasz). Układa się sam przy pierwszym wejściu danego dnia
+i zostaje bez zmian do końca dnia (`localStorage kubus.podcast.dzis`). Zwroty wybiera `kolejka.js`, wspólne z powtórką, z uwzględnieniem
+filtra lekcji z powtórki. `podcast.build_zwroty` przygotowuje gotowe kawałki zwrotów (`podcast/zwroty/<lekcja albo materiał>.mp3`,
+gołe ramki mp3 bez rezerwy bitów, więc łączy się je samym doklejaniem bajtów), a worker (`/podcast`) skleja z nich jeden plik.
+Jeden plik z workera, bo ma grać przy zablokowanym ekranie. Wymaga klucza synchronizacji.
+
 ## Scenki
 `lekcje/NN/scenki.json`: 1–2 mini dialogi (dwie osoby, jedna to Kubi) z poznanego słownictwa, pisane skillem `/scenka`.
 `python3 scenki.py sprawdz lekcje/NN` pilnuje, że ≥ 75% znaków dialogu jest ze słownictwa do tej lekcji włącznie, a reszta jest
@@ -181,8 +188,8 @@ niezgodne ze słownikiem, `wpisz` je poprawia, `zapisz "znaki" "pinyin"` daje za
 samogłosek obu lektorów i ucho usera, 2026-10-18): lekkie e = „a”, -en = „en” (很 chen, 人 żen, 吻 łen, 春 czhłen; wcześniej „yn”), -eng = „ang” (朋友 phang-joł, 生 szang, 冷 lang; wcześniej „yng”), 而/二 = „ar”. Wyjątek według ucha usera (2026-10-27): feng = „fung” (风景 fung-dzing; wcześniej „fang”).
 
 ## Powtórki
-- Nowe karty dziennie: najpierw z lekcji, po kolei (słówko z lekcji `build.py` stawia tuż przed pierwszą kartą, która je zawiera, `slowka_przed_zdaniami`) (ustawienie „Nowych kart dziennie”, domyślnie 10), do tego 5 z materiałów dodatkowych (`HSK_DZIENNIE` w `powtorka.html`). Gdy nowych z lekcji brakuje, materiały dopełniają do limitu. Materiały idą w losowej kolejności (ziarno = data, więc w ciągu dnia ta sama), bo kolejne zwroty często powtarzają ten sam schemat. Zwrot z materiałów wchodzi zawsze w całości (obie karty): limit kart jest zaokrąglany w górę do pełnego zwrotu, a zwroty z jedną kartą (połówki z czasu, gdy limit dzielił parę, do 2026-10-30) idą pierwsze. Licznik dnia: `dzien.nowe` (lekcje) i `dzien.hsk` (materiały).
-- Limit kart dziennie (`LIMIT_DZIENNY` = 105 w `powtorka.html`, na stałe w kodzie na prośbę usera, bez pola w ustawieniach; od 2026-12-22, bo po paru dniach przerwy wychodziło 205 kart naraz): liczą się różne karty ocenione dziś (pole `z`), powtórne „nie wiem” się nie liczą. Najpierw wchodzą najdłużej zaległe, nowe tylko na wolne miejsca, więc przy dużych zaległościach nowych nie ma. Reszta zaległych czeka na kolejne dni; na ekranie końca jest guzik „jeszcze 20 zaległych”.
+- Nowe karty dziennie: najpierw z lekcji, po kolei (słówko z lekcji `build.py` stawia tuż przed pierwszą kartą, która je zawiera, `slowka_przed_zdaniami`) (ustawienie „Nowych kart dziennie”, domyślnie 10), do tego 5 z materiałów dodatkowych (`HSK_DZIENNIE` w `kolejka.js`). Gdy nowych z lekcji brakuje, materiały dopełniają do limitu. Materiały idą w losowej kolejności (ziarno = data, więc w ciągu dnia ta sama), bo kolejne zwroty często powtarzają ten sam schemat. Zwrot z materiałów wchodzi zawsze w całości (obie karty): limit kart jest zaokrąglany w górę do pełnego zwrotu, a zwroty z jedną kartą (połówki z czasu, gdy limit dzielił parę, do 2026-10-30) idą pierwsze. Licznik dnia: `dzien.nowe` (lekcje) i `dzien.hsk` (materiały).
+- Limit kart dziennie (`LIMIT_DZIENNY` = 105 w `kolejka.js`, na stałe w kodzie na prośbę usera, bez pola w ustawieniach; od 2026-12-22, bo po paru dniach przerwy wychodziło 205 kart naraz): liczą się różne karty ocenione dziś (pole `z`), powtórne „nie wiem” się nie liczą. Najpierw wchodzą najdłużej zaległe, nowe tylko na wolne miejsca, więc przy dużych zaległościach nowych nie ma. Reszta zaległych czeka na kolejne dni; na ekranie końca jest guzik „jeszcze 20 zaległych”.
 - Odstępy (funkcja `ocen` w `powtorka.html`): nowa karta i karta po „nie wiem”: trudno i dobrze 1 dzień, łatwo 3 dni. Karta po przerwie: trudno zawsze przynajmniej dzień dłużej niż dotąd, dobrze dłużej niż trudno, łatwo dłużej niż dobrze. Mnożnik karty (`ef`, start 2,5, dno 1,3) karany najwyżej raz dziennie (`kara` = data kary): „nie wiem” −0,2, „trudno” −0,15, kolejne pomyłki tego dnia nic nie odejmują; „łatwo” +0,15. „Nie wiem” odsyła kartę na koniec sesji, ale najwyżej dwa razy dziennie, czyli karta jest dziś najwyżej 3 razy: po trzecim „nie wiem” tego dnia (`nwDzien`, `nwIle`, `NIE_WIEM_MAX`) czeka do jutra, także po przeładowaniu strony i w nowej sesji (od 2026-11-01). Przycisk „jeszcze raz dziś” odsyła kartę na koniec sesji bez zmiany jej stanu. Przycisk „jutro” (jak „Again” w Anki bez powtórki tego samego dnia) daje przerwę 1 dzień, karę jak „nie wiem” (raz dziennie) i serię od zera, ale karta nie wraca dziś, a jutrzejsze „dobrze” daje już 3 dni; dodany 2026-10-30, bo po poprawce z 2026-10-26 („trudno” zawsze co najmniej dzień dłużej, tak jak w Anki) żaden przycisk poza pierwszym razem nie dawał „jutro”. Do 2026-10-26 „dobrze” przy 1 dniu i mnożniku 1,3 dawało znowu 1 dzień (zaokrąglenie), a „trudno” przy 1 dniu zawsze 1 dzień, więc karty utykały na „jutro”; jednorazowa naprawa (`naprawZablokowane`, znacznik `kubus.powtorka.naprawa-1` w localStorage, po pierwszej synchronizacji) dała kartom z co najmniej 3 udanymi odpowiedziami z rzędu i mnożnikiem na dnie mnożnik 2,0.
 - Termin karty porównywany w dniach (`zaIleDni`, zaokrąglenie), nie w milisekundach: do 2026-11-14 po zmianie strefy czasowej na zachodnią (np. Tajlandia → Polska) wszystkie karty na jutro robiły się na dziś.
 - Strona `powtorka/` (SM-2 jak w Anki). Karta A: obrazek + polskie znaczenie, mówisz po chińsku (mikrofon). Karta B: audio po chińsku, wybierasz znaczenie, po dojrzeniu karty wpisujesz; obrazek pokazuje się po odsłonięciu.
@@ -207,6 +214,7 @@ scenki.py                sprawdzanie i wpisywanie scenek (dialogów) do lekcji
 ulubione.html            szablon strony ulubionych zwrotów
 glowna.html              szablon strony głównej (linki + wyszukiwarka po wszystkich zwrotach)
 lista.js, lista.css      wspólny moduł listy zwrotów z wyszukiwarką i karty zwrotu (strona główna, ulubione)
+kolejka.js               wspólny wybór kart na dziś i scalanie postępu (powtórka, podcast)
 wymowa.js                wspólny moduł: odtwarzanie mp3 (Web Audio) + sprawdzanie wymowy (mikrofon)
 worker/                  Cloudflare Worker synchronizacji postępu
 build.py                 generator
@@ -219,7 +227,7 @@ lekcje/NN-slug/
   obrazki/               obrazki kart (pobrane wg pola "obrazek" w lekcja.json, zmniejszone do 640 px)
   index.html, notatki.md wygenerowane
 powtorka/                wygenerowana strona powtórek + karty.json
-podcast/                 wygenerowana strona podcastu + wszystko.mp3
+podcast/                 wygenerowana strona podcastu + wszystko.mp3 + zwroty/ (kawałki do odcinka na dziś)
 scenki/                  wygenerowana strona scenek
 tony/, dzwieki/          wygenerowane strony tonów i dźwięków + audio/
 ulubione/                wygenerowana strona ulubionych

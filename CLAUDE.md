@@ -20,17 +20,17 @@ Gdy `CLAUDE_CODE_REMOTE=true`, sesja działa na gałęzi `claude/...`, a strona 
 
 ## Architektura
 
-**Źródła prawdy (edytuj tylko je):** `lekcje/NN-slug/lekcja.json`, `lekcje/NN-slug/scenki.json`, `materialy/*/lekcja.json` (z gotowymi `audio/` i `obrazki/`, bo tych nie da się pobrać ponownie), `wymowa.json`, `liczby.json`, `wyspy.json`, `zapis.json`, szablony `*.html` w katalogu głównym, `wymowa.js`, `lista.js`, `lista.css`, skrypty `.py`.
+**Źródła prawdy (edytuj tylko je):** `lekcje/NN-slug/lekcja.json`, `lekcje/NN-slug/scenki.json`, `materialy/*/lekcja.json` (z gotowymi `audio/` i `obrazki/`, bo tych nie da się pobrać ponownie), `wymowa.json`, `liczby.json`, `wyspy.json`, `zapis.json`, szablony `*.html` w katalogu głównym, `wymowa.js`, `kolejka.js`, `lista.js`, `lista.css`, skrypty `.py`.
 
 **Wszystko inne generuje `build.py`** i jest commitowane, bo GitHub Pages serwuje repo wprost: każdy `index.html` (główny, `lekcje/*/`, `powtorka/`, `ulubione/`, `podcast/`, `scenki/`, `tony/`, `dzwieki/`, `liczby/`, `wyspy/`), `notatki.md`, `powtorka/karty.json`, katalogi `audio/` i `obrazki/`, pliki `*.mp3` i ich manifesty (`podcast.json`, `scenka-*.json`, `wszystko.json`). Nie poprawiaj ich ręcznie: zmień szablon lub dane i przebuduj.
 
-**Jak działa build:** szablony mają znaczniki `{{DATA_JSON}}`, `{{KARTY_JSON}}`, `{{SYNC_URL}}`, `{{WERSJA}}` itd., a build wstrzykuje dane jako JSON prosto w stronę (strony nie pobierają danych w runtime). `{{WERSJA}}` to hash `wymowa.js` + `lista.js` + `lista.css` do cache-bustingu, więc po zmianie tych plików zawsze przebuduj. Nazwa nagrania to md5 znaków, więc zmiana znaków w karcie oznacza nowe nagranie.
+**Jak działa build:** szablony mają znaczniki `{{DATA_JSON}}`, `{{KARTY_JSON}}`, `{{SYNC_URL}}`, `{{WERSJA}}` itd., a build wstrzykuje dane jako JSON prosto w stronę (strony nie pobierają danych w runtime). `{{WERSJA}}` to hash `wymowa.js` + `kolejka.js` + `lista.js` + `lista.css` do cache-bustingu, więc po zmianie tych plików zawsze przebuduj. Nazwa nagrania to md5 znaków, więc zmiana znaków w karcie oznacza nowe nagranie.
 
 **Talia kart:** `build_powtorka` składa karty ze wszystkich lekcji po numerze lekcji, potem z materiałów dodatkowych (`materialy/`, druga ścieżka, np. HSK); przy powtórzonych znakach (bez interpunkcji) wygrywa pierwsze wystąpienie, więc karta z lekcji wygrywa z materiałem. Ta sama talia zasila powtórkę, ulubione i wyszukiwarkę na stronie głównej. `id` karty to jej znaki, a postęp powtórek i ulubione są zapisane po `id`, więc zmiana znaków w `lekcja.json` gubi postęp tej karty.
 
-**Wspólny JS:** `wymowa.js` (odtwarzanie mp3 przez jeden `AudioContext` na stronę, mikrofon: domyślnie Whisper w workerze, Web Speech tylko z wyboru albo bez klucza, trener tonów) ładują wszystkie strony, więc poprawki audio i mikrofonu rób tylko tam i sprawdzaj wszystkie strony. `lista.js` + `lista.css` to lista zwrotów z wyszukiwarką i karta zwrotu (strona główna, ulubione).
+**Wspólny JS:** `wymowa.js` (odtwarzanie mp3 przez jeden `AudioContext` na stronę, mikrofon: domyślnie Whisper w workerze, Web Speech tylko z wyboru albo bez klucza, trener tonów) ładują wszystkie strony, więc poprawki audio i mikrofonu rób tylko tam i sprawdzaj wszystkie strony. `kolejka.js` wybiera karty na dziś dla powtórki i dla odcinka „Powtórka na dziś” w podcaście, więc reguły limitu zmieniaj tylko tam. `lista.js` + `lista.css` to lista zwrotów z wyszukiwarką i karta zwrotu (strona główna, ulubione).
 
-**Worker (`worker/`):** synchronizacja postępu w KV (`/stan`), rozpoznawanie mowy Whisper (`/wymowa`), trener tonów przez Claude (`/trener`), proxy TTS (`/tts`). Adres workera jest w `sync.url`, build wstawia go do stron.
+**Worker (`worker/`):** synchronizacja postępu w KV (`/stan`), rozpoznawanie mowy Whisper (`/wymowa`), trener tonów przez Claude (`/trener`), proxy TTS (`/tts`), sklejanie odcinka „Powtórka na dziś” (`/podcast`). Adres workera jest w `sync.url`, build wstawia go do stron.
 
 **Skille:** `/nowa-lekcja` (zdjęcia notatek z `inbox/`, potem `lekcja.json`, build i deploy) i `/scenka` (dialogi do lekcji, akcept dialogu przed budowaniem). Kroki i zasady w `.claude/skills/*/SKILL.md`.
 

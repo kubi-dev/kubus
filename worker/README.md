@@ -23,6 +23,9 @@ Cloudflare Worker: synchronizacja postępu powtórek (KV) + rozpoznawanie mowy (
 - `POST /trener` — body: JSON `{cel:{znaki,pinyin}, uslyszane:{znaki,pinyin}, poziom, sylaby:[{znak,cel,celTon,usl,uslTon}]}` → `{diagnoza, wskazowka, cwiczenie:{znaki,pinyin,polski,wymowa,ton}}`.
   Claude Opus 5 przez `@anthropic-ai/sdk` (structured output, fallbacki `default`). Sekret `ANTHROPIC_API_KEY`.
 - `GET /tts?q=<znaki>&slow=1` — mp3 z Google TTS (zh-CN), proxy z CORS i cache 30 dni; nagrania ćwiczeń trenera.
+- `POST /podcast` — body: `{czesci: [[plik, od, ile], …]}` → `{id, bajtow}`. Skleja odcinek „Powtórka na dziś” z kawałków mp3
+  spod `ZWROTY_URL` (`wrangler.toml`), zostaje 7 dni w KV pod `podcast:<id>`. `GET /podcast?id=<id>&k=<TOKEN>` oddaje mp3 z obsługą `Range`.
+  Do lokalnego testu serwer plików musi umieć HTTP/1.1 z keep-alive (`python3 -m http.server` zrywa połączenia z workerem).
 
 ## Pierwsze wdrożenie
 ```sh

@@ -39,8 +39,10 @@
 <main>
   <div class="jak">Słuchawki na uszy. Najpierw polski, potem chiński wolno i normalnie, w pauzie powtarzasz.
     Gdy słyszysz sam polski, to twoja kolej: powiedz po chińsku, zaraz usłyszysz odpowiedź. Odtwarzanie działa przy zablokowanym ekranie.</div>
+  <div id="dzis"></div>
   <div id="lista"></div>
 </main>
+<script src="../kolejka.js?v={{WERSJA}}"></script>
 <script>
 const ODCINKI = {{ODCINKI_JSON}};
 const $lista = document.getElementById("lista");
@@ -49,7 +51,7 @@ const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { ret
 const tempo = Number(ls.get("kubus.podcast.tempo") || 1);
 let grajacy = null;
 
-for (const o of ODCINKI) {
+function dodajOdcinek(o, $gdzie) {
   const el = document.createElement("div"); el.className = "odc"; el.id = o.id;
   el.innerHTML = `<div class="t">${o.tytul}</div><div class="m">${fmt(o.sekund)} · ${o.n} zwrotów${o.data ? " · " + o.data : ""}</div>
     <audio controls preload="none" src="${o.src}"></audio>
@@ -74,8 +76,64 @@ for (const o of ODCINKI) {
     document.querySelectorAll("[data-tempo]").forEach(x => x.classList.toggle("on", Number(x.dataset.tempo) === t));
     document.querySelectorAll("audio").forEach(x => x.playbackRate = t);
   }));
-  $lista.appendChild(el);
+  $gdzie.appendChild(el);
+  return el;
 }
+for (const o of ODCINKI) dodajOdcinek(o, $lista);
+
+// ---------- Powtórka na dziś: polski, pauza, chiński, pauza; wszystkie zwroty z dzisiejszej powtórki ----------
+// Strona wybiera zwroty tymi samymi regułami co powtorka/ (kolejka.js), worker skleja z gotowych kawałków jeden plik mp3
+// (jeden plik, bo tylko taki gra dalej przy zablokowanym ekranie). Odcinek ułożony raz dziennie i zostaje bez zmian do końca dnia.
+const TALIA = {{TALIA_JSON}}; // [{id, lekcja, sciezka?, mp3: [plik, od, ile]}]
+const BAJTOW_NA_S = 6000; // 48 kb/s, KBPS_ZWROT w podcast.py
+const $dzis = document.getElementById("dzis");
+const czytaj = (k) => { try { return JSON.parse(ls.get(k) || "null"); } catch (e) { return null; } };
+let dzisDzien = "", dzisTrwa = false;
+
+function dzisKomunikat(html, ponow) {
+  $dzis.innerHTML = `<div class="odc"><div class="t">Powtórka na dziś</div><div class="m" style="margin-bottom:0">${html}</div></div>`;
+  if (!ponow) return;
+  const b = document.createElement("button"); b.type = "button"; b.textContent = "spróbuj ponownie"; b.style.marginTop = "10px";
+  b.addEventListener("click", odcinekNaDzis); $dzis.firstChild.appendChild(b);
+}
+
+async function odcinekNaDzis() {
+  if (dzisTrwa) return;
+  dzisTrwa = true;
+  try {
+    const cfg = Object.assign({ url: "", klucz: "" }, czytaj("kubus.powtorka.sync"));
+    const url = (cfg.url || "{{SYNC_URL}}").replace(/\/$/, ""), auth = { "Authorization": "Bearer " + cfg.klucz };
+    if (!url || !cfg.klucz) { dzisKomunikat('Brakuje klucza synchronizacji. Wpisz go w <a href="../powtorka/">powtórce</a> pod ⚙.'); return; }
+    const d = dataStr(dzis());
+    let o = czytaj("kubus.podcast.dzis");
+    if (o && o.data === d && !(await fetch(`${url}/podcast?id=${o.id}`, { method: "HEAD", headers: auth })).ok) o = null;
+    if (!o || o.data !== d) {
+      dzisKomunikat("Składam odcinek…");
+      let stan = { karty: {}, ustawienia: { nowe: 10, z: 0 }, dzien: { data: "", nowe: 0, hsk: 0 }, ulubione: {} };
+      const lokalny = czytaj("kubus.powtorka");
+      if (lokalny && lokalny.karty) stan = scal(stan, lokalny);
+      const rs = await fetch(url + "/stan", { headers: auth });
+      if (!rs.ok) throw new Error("postęp HTTP " + rs.status);
+      stan = scal(stan, await rs.json());
+      const zwroty = zwrotyNaDzis(TALIA, stan, ls.get("kubus.powtorka.filtr") || "").filter(k => k.mp3);
+      if (!zwroty.length) { dzisKomunikat("Nic do powtórki na dziś."); dzisDzien = d; return; }
+      for (let i = zwroty.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [zwroty[i], zwroty[j]] = [zwroty[j], zwroty[i]]; }
+      const r = await fetch(url + "/podcast", { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ czesci: zwroty.map(k => k.mp3) }) });
+      const w = await r.json();
+      if (!r.ok) throw new Error(w.error || "HTTP " + r.status);
+      o = { data: d, id: w.id, sekund: Math.round(w.bajtow / BAJTOW_NA_S), n: zwroty.length };
+      ls.set("kubus.podcast.dzis", JSON.stringify(o)); ls.set("kubus.podcast.pos.dzis", "0");
+    }
+    $dzis.innerHTML = ""; dzisDzien = d;
+    dodajOdcinek({ id: "dzis", tytul: "Powtórka na dziś", src: `${url}/podcast?id=${o.id}&k=${encodeURIComponent(cfg.klucz)}`, sekund: o.sekund, n: o.n, data: d }, $dzis);
+  } catch (e) { dzisKomunikat("Nie udało się złożyć odcinka: " + e.message, true); }
+  finally { dzisTrwa = false; }
+}
+odcinekNaDzis();
+// karta przeglądarki otwarta od wczoraj: nowy dzień = nowy odcinek (nie w trakcie słuchania)
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && dzisDzien && dzisDzien !== dataStr(dzis()) && !(grajacy && !grajacy.paused)) odcinekNaDzis();
+});
 if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
 </script>
 </body>

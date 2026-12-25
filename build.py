@@ -19,8 +19,8 @@ WYMOWA = (ROOT / "wymowa.html").read_text(encoding="utf-8")
 GLOWNA = (ROOT / "glowna.html").read_text(encoding="utf-8")
 LICZBY = (ROOT / "liczby.html").read_text(encoding="utf-8")
 WYSPY = (ROOT / "wyspy.html").read_text(encoding="utf-8")
-# Wersja do cache-bustingu wspólnych plików (hash wymowa.js + lista.js + lista.css)
-WERSJA = hashlib.md5(b"".join((ROOT / f).read_bytes() for f in ("wymowa.js", "lista.js", "lista.css"))).hexdigest()[:8]
+# Wersja do cache-bustingu wspólnych plików (hash wymowa.js + kolejka.js + lista.js + lista.css)
+WERSJA = hashlib.md5(b"".join((ROOT / f).read_bytes() for f in ("wymowa.js", "kolejka.js", "lista.js", "lista.css"))).hexdigest()[:8]
 # Adres workera synchronizacji (plik sync.url, jedna linia); pusty = tylko localStorage
 SYNC_URL = (ROOT / "sync.url").read_text().strip() if (ROOT / "sync.url").exists() else ""
 TTS = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&q={q}{slow}"
@@ -143,8 +143,8 @@ def build_scenki(lesson_dir, data):
                     "podcast": pod})
     return out
 
-def build_podcast(lessons, wyspy=()):
-    """Strona podcast/index.html: odcinek zbiorczy + odcinki wysp + odcinki lekcji (mp3 buduje podcast.py)."""
+def build_podcast(lessons, wyspy=(), karty=()):
+    """Strona podcast/index.html: powtórka na dziś (składana na stronie z kawałków zwrotów) + odcinek zbiorczy + odcinki wysp + odcinki lekcji (mp3 buduje podcast.py)."""
     odcinki = []
     wsz = None
     if not NO_AUDIO:
@@ -155,8 +155,15 @@ def build_podcast(lessons, wyspy=()):
     for l in sorted(lessons, key=lambda l: -l["numer"]):
         if l.get("podcast"):
             odcinki.append({"id": l["dir"], "tytul": l["tytul"], "src": f"../lekcje/{l['dir']}/{l['podcast']['plik']}?v={l['podcast']['sekund']}", "sekund": l["podcast"]["sekund"], "n": l["podcast"]["n"], "data": l["data"]})
+    zwroty = {}
+    if not NO_AUDIO:
+        try: zwroty = podcast.build_zwroty(karty)
+        except Exception as e: print(f"  ! podcast zwroty: {e}", file=sys.stderr)
+    talia = [{"id": k["id"], "lekcja": k["lekcja"], **({"sciezka": k["sciezka"]} if k.get("sciezka") else {}), "mp3": zwroty.get(k["id"])} for k in karty]
     out = ROOT / "podcast"; out.mkdir(exist_ok=True)
-    (out / "index.html").write_text(PODCAST.replace("{{ODCINKI_JSON}}", json.dumps(odcinki, ensure_ascii=False)), encoding="utf-8")
+    html = (PODCAST.replace("{{ODCINKI_JSON}}", json.dumps(odcinki, ensure_ascii=False)).replace("{{TALIA_JSON}}", json.dumps(talia, ensure_ascii=False))
+            .replace("{{WERSJA}}", WERSJA).replace("{{SYNC_URL}}", SYNC_URL))
+    (out / "index.html").write_text(html, encoding="utf-8")
     print(f"podcast: {len(odcinki)} odcinków")
     # strona scenek: pogrupowane lekcjami, od najnowszej
     lek = [{"dir": l["dir"], "tytul": l["tytul"], "scenki": l["scenki"]} for l in sorted(lessons, key=lambda l: -l["numer"]) if l.get("scenki")]
@@ -335,7 +342,7 @@ if __name__ == "__main__":
     karty = build_powtorka(lessons + materialy)
     build_index(lessons, materialy, karty)
     wyspy = build_wyspy(karty)
-    build_podcast(lessons, wyspy)
+    build_podcast(lessons, wyspy, karty)
     build_wymowa(lessons)
     build_liczby()
     print("index.html OK")

@@ -208,6 +208,38 @@ def build_all_podcast(lessons):
     print(f"  podcast: podcast/wszystko.mp3 {sek/60:.1f} min, {len(zw)} zwrotów")
     return wynik
 
+KBPS_ZWROT = 48                    # kb/s kawałków zwrotów; przy 24 kHz ramka mp3 ma równo 144 bajty
+
+def _mp3_do_sklejania(dane):
+    """PCM -> gołe ramki mp3 (bez nagłówka Xing, ID3 i rezerwy bitów), więc kawałki można łączyć samym doklejaniem bajtów."""
+    return subprocess.run(["ffmpeg", "-v", "error", "-f", "s16le", "-ac", "1", "-ar", str(RATE), "-i", "-", "-codec:a", "libmp3lame", "-b:a", f"{KBPS_ZWROT}k",
+                           "-reservoir", "0", "-write_xing", "0", "-id3v2_version", "0", "-f", "mp3", "-"], input=dane, check=True, capture_output=True).stdout
+
+def build_zwroty(karty):
+    """Kawałki do odcinka „Powtórka na dziś”: każdy zwrot z talii jako gotowe PL, pauza (mówisz sam), ZH, pauza na powtórzenie.
+    Jeden plik na lekcję albo materiał (podcast/zwroty/<katalog>.mp3 + .json), więc nowa karta zmienia tylko plik swojej lekcji.
+    Zwraca {id karty: [plik?v=hash, początek w bajtach, długość w bajtach]}; z tego strona podcastu układa odcinek, a worker go skleja."""
+    out = ROOT / "podcast" / "zwroty"; out.mkdir(parents=True, exist_ok=True)
+    grupy, wynik = {}, {}
+    for k in karty:
+        if k["audio"]: grupy.setdefault(pathlib.Path(k["audio"]).parent.parent, []).append(k)
+    for kat, ks in grupy.items():
+        dest = out / f"{kat.name}.mp3"; man = out / f"{kat.name}.json"
+        opis = {"wersja": 1, "zwroty": [[k["id"], po_polsku(k), k["audio"]] for k in ks], "pauzy": list(PAUZA_PRZYPOMNIJ), "kbps": KBPS_ZWROT}
+        if not _manifest_ok(dest, man, opis):
+            dane, miejsca = b"", {}
+            for k in ks:
+                seg = []
+                przypomnij(seg, {"pl": pcm(ensure_pl(ROOT / kat, po_polsku(k))), "zh": pcm(ROOT / f"{k['audio']}.mp3")}, dluzej=0.5)
+                mp3 = _mp3_do_sklejania(b"".join(seg))
+                miejsca[k["id"]] = [len(dane), len(mp3)]; dane += mp3
+            dest.write_bytes(dane)
+            man.write_text(json.dumps({"opis": opis, "wynik": {"plik": f"{dest.name}?v={hashlib.md5(dane).hexdigest()[:8]}", "miejsca": miejsca}}, ensure_ascii=False), encoding="utf-8")
+            print(f"  zwroty: {dest.relative_to(ROOT)} {len(ks)} zwrotów, {len(dane) // 1024} KB")
+        w = json.loads(man.read_text(encoding="utf-8"))["wynik"]
+        for i, m in w["miejsca"].items(): wynik[i] = [w["plik"], *m]
+    return wynik
+
 def build_scene_podcast(lesson_dir, sc, nowe_pozycje=None):
     """Odcinek scenki (lekcje/NN/scenka-<id>.mp3). sc = scenka z scenki.json z polem "audio" (klucz mp3) w każdej kwestii.
     Struktura: cała rozmowa, po kolei (PL, ZH wolno, pauza, ZH, pauza), potem user gra swoją rolę
